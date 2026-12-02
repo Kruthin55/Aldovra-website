@@ -110,7 +110,7 @@
     ["Recruiters skim 100 resumes that all say “Python, SQL, Excel”.", "A proof link is what makes yours different."],
     ["5 minutes on your phone tells you how ready you are.", "Try today’s quick skill check."],
     ["{jobs} live fresher jobs right now.", "Verified students will be the first ones recruiters who join Aldovra see from Q2 2027."],
-    ["No phone video. No YouTube upload.", "Just your laptop camera, your screen and 20 minutes."],
+    ["No phone video. No YouTube upload.", "Just your laptop (camera, mic, screen) and 20 minutes."],
     ["Missed 75%? You get new questions next time.", "Every attempt shows you exactly what to practise."],
     ["First test free. After that, one masala dosa (₹49).", "We never charge for a job."],
     ["Q1 2027 is the verification window.", "The verified pool goes to recruiters who join Aldovra from April."],
