@@ -13,17 +13,24 @@
     wa.href = "https://whatsapp.com/channel/0029VbEAgbc9Gv7PYRDHFP3e";
     wa.target = "_blank";
     wa.rel = "noopener";
-    wa.innerHTML = '<img class="aldv-si" src="/assets/icons/whatsapp.svg" alt="" width="22" height="22"><b>Get 10 fresh jobs every morning on WhatsApp</b><span>Free channel · your number stays private · Join</span>';
+    wa.innerHTML = '<img class="aldv-si" src="/assets/icons/whatsapp.svg" alt="" width="22" height="22"><b>Daily fresher jobs &amp; walk-in drives on WhatsApp</b><span>Free channel · your number stays private · Join</span>';
     var tg = document.createElement("a");
     tg.className = "aldv-tg";
     tg.href = "https://t.me/aldovrajobs";
     tg.target = "_blank";
     tg.rel = "noopener";
     tg.innerHTML = '<img class="aldv-si" src="/assets/icons/telegram.svg" alt="" width="16" height="16">Prefer Telegram? Join t.me/aldovrajobs';
+    var ig = document.createElement("a");
+    ig.className = "aldv-tg aldv-ig";
+    ig.href = "https://instagram.com/aldovra.in";
+    ig.target = "_blank";
+    ig.rel = "noopener";
+    ig.innerHTML = '<img class="aldv-si" src="/assets/icons/instagram.svg" alt="" width="16" height="16">Walk-ins &amp; updates on Instagram @aldovra.in';
     var box = document.createElement("div");
     box.id = "aldvWaBox";
     box.appendChild(wa);
     box.appendChild(tg);
+    box.appendChild(ig);
     trust.parentNode.insertBefore(box, trust.nextSibling);
   }
 

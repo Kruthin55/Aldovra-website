@@ -78,3 +78,6 @@ body.dark .aldch-sample b, [data-theme="dark"] .aldch-sample b { color: #7cc495;
 .aldjm-btn { flex: none; border: 1px solid #14532d; background: #14532d; color: #fff; border-radius: 999px; padding: 9px 16px; font: 700 13.5px/1 "Inter Tight", system-ui, sans-serif; cursor: pointer; }
 .aldjm-btn.off { background: transparent; color: #14532d; }
 body.dark .aldjm, [data-theme="dark"] .aldjm { background: #15181a; border-color: #2a2f2c; color: #f1f1ee; }
+.aldch-ig { background: #0d0d12; }
+.aldch-ig:hover { background: #26262e; }
+.aldch-row .aldch-wa { padding: 13px 10px; font-size: 14.5px; }

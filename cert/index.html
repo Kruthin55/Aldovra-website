@@ -137,7 +137,7 @@
     var ev = pf.integrity_events;
     var howItems = [
       ["Proctored test", (testLine ? testLine + ", " : "") + "easy, medium and hard questions. 75% needed to pass."],
-      ["Monitored throughout", pf.proctored === false ? "Exam monitoring was not available for this attempt." : "The screen was recorded during the exam."],
+      ["Monitored throughout", pf.proctored === false ? "Exam monitoring was not available for this attempt." : "Camera and screen were recorded during the exam."],
       ["Recording reviewed", pf.environment_reviewed === false ? "Awaiting review." : "The exam recording was reviewed and approved by the Aldovra team."],
       ["Integrity check", ev == null ? "Reviewed by the Aldovra team." : ev === 0 ? "No integrity issues recorded." : ev + " minor event" + (ev === 1 ? "" : "s") + " (like a window switch) recorded and reviewed before approval."]
     ];

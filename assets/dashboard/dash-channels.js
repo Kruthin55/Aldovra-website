@@ -60,20 +60,20 @@
     box.innerHTML =
       '<div class="aldch-card" role="dialog" aria-modal="true" aria-labelledby="aldchTitle">' +
         '<button class="aldch-x" type="button" aria-label="Close" data-ch="later">×</button>' +
-        '<div class="aldch-kicker">Free · every morning</div>' +
-        '<h2 id="aldchTitle">Today’s fresher jobs, straight to your phone</h2>' +
-        '<div class="aldch-sample" aria-hidden="true"><b>Aldovra Fresher Jobs</b><span>10 new fresher jobs today · Wipro, Deloitte, Amazon…</span><span>Tip: a verified skill gets you noticed faster.</span><i>7:05 AM</i></div>' +
+        '<div class="aldch-kicker">Free · every day</div>' +
+        '<h2 id="aldchTitle">Join for daily fresher jobs &amp; walk-in drives</h2>' +
+        '<div class="aldch-sample" aria-hidden="true"><b>Aldovra Fresher Jobs</b><span>10 new fresher jobs today · Wipro, Deloitte, Amazon…</span><span>Walk-in drive this week: dates, venue and how to apply.</span><i>7:05 AM</i></div>' +
         "<ul>" +
-          "<li>10 fresh jobs every morning from company career sites, checked daily</li>" +
-          "<li>One short tip a day to clear your skill test</li>" +
-          "<li>First news when verified profiles open to recruiters in Q2 2027</li>" +
+          "<li>Fresher jobs every morning from company career sites, checked daily</li>" +
+          "<li>Walk-in drives and hiring updates as soon as we find them</li>" +
+          "<li>Short tips to clear your skill test, and first news when verified profiles open to recruiters in Q2 2027</li>" +
         "</ul>" +
         '<div class="aldch-btns">' +
-          '<a class="aldch-wa" href="' + WA + '" target="_blank" rel="noopener" data-ch="whatsapp">' + icon("whatsapp") + "Join on WhatsApp</a>" +
           '<div class="aldch-row">' +
-            '<a class="aldch-tg" href="' + TG + '" target="_blank" rel="noopener" data-ch="telegram">' + icon("telegram") + "Telegram</a>" +
-            '<a class="aldch-tg" href="' + IG + '" target="_blank" rel="noopener" data-ch="instagram">' + icon("instagram") + "Instagram</a>" +
+            '<a class="aldch-wa" href="' + WA + '" target="_blank" rel="noopener" data-ch="whatsapp">' + icon("whatsapp") + "Join WhatsApp</a>" +
+            '<a class="aldch-wa aldch-ig" href="' + IG + '" target="_blank" rel="noopener" data-ch="instagram">' + icon("instagram") + "Follow Instagram</a>" +
           "</div>" +
+          '<a class="aldch-tg" href="' + TG + '" target="_blank" rel="noopener" data-ch="telegram">' + icon("telegram") + "Prefer Telegram? Join t.me/aldovrajobs</a>" +
         "</div>" +
         '<p class="aldch-note">Free. WhatsApp channels keep your number private: nobody in the channel can see it.</p>' +
         '<div class="aldch-foot"><button type="button" data-ch="already">I have already joined</button><button type="button" data-ch="later">Maybe later</button></div>' +
@@ -87,7 +87,7 @@
       if (!t) { if (e.target === box) closePopup(box, String(Date.now() + 7 * 864e5)); return; }
       var k = t.getAttribute("data-ch");
       if (k === "whatsapp" || k === "telegram") { log(k, "join", "popup"); setTimeout(function () { closePopup(box, "joined"); }, 300); return; }
-      if (k === "instagram") { log("instagram", "join", "popup"); return; }
+      if (k === "instagram") { log("instagram", "join", "popup"); setTimeout(function () { closePopup(box, "joined"); }, 300); return; }
       if (k === "already") { log("whatsapp", "already", "popup"); closePopup(box, "joined"); return; }
       closePopup(box, String(Date.now() + 7 * 864e5));
     });
@@ -110,7 +110,7 @@
     ["Recruiters skim 100 resumes that all say “Python, SQL, Excel”.", "A proof link is what makes yours different."],
     ["5 minutes on your phone tells you how ready you are.", "Try today’s quick skill check."],
     ["{jobs} live fresher jobs right now.", "Verified students will be the first ones recruiters who join Aldovra see from Q2 2027."],
-    ["No camera. No phone video.", "Just your laptop screen and 20 minutes."],
+    ["No phone video. No YouTube upload.", "Just your laptop camera, your screen and 20 minutes."],
     ["Missed 75%? You get new questions next time.", "Every attempt shows you exactly what to practise."],
     ["First test free. After that, one masala dosa (₹49).", "We never charge for a job."],
     ["Q1 2027 is the verification window.", "The verified pool goes to recruiters who join Aldovra from April."],
@@ -281,6 +281,6 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("#aldvWaBox a, .aldv-tg");
     if (!a || !userId) return;
-    log(/t\.me/.test(a.href) ? "telegram" : "whatsapp", "join", "jobs");
+    log(/t\.me/.test(a.href) ? "telegram" : /instagram\.com/.test(a.href) ? "instagram" : "whatsapp", "join", "jobs");
   });
 })();

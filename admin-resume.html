@@ -163,7 +163,7 @@
           return "<tr><td>" + esc(c.skill) + "</td><td>" + esc(pct(c.score)) + "</td><td>" + (level(c.score) ? '<span class="lvl">' + esc(level(c.score)) + "</span>" : "") +
             "</td><td>" + esc(c.code) + '</td><td><a href="' + esc(u) + '">aldovra.com/cert/?' + esc(c.code) + "</a></td></tr>";
         }).join("") + "</tbody></table>" +
-        editable("p", "Proctored online test (screen recorded), 75% pass mark, exam recording reviewed by the Aldovra team.", "note"));
+        editable("p", "Proctored online test (camera and screen recorded), 75% pass mark, exam recording reviewed by the Aldovra team.", "note"));
     }
 
     var rows = [["Programming Languages", langs], ["Tools &amp; Technologies", tools], ["Technical Areas", areas], ["Other Skills", other]]

@@ -169,7 +169,7 @@
       '<div class="aldq-kicker">Quick skill check · ' + esc(skill) + "</div>" +
       '<div class="aldq-res"><div class="aldq-ring"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="' + R + '" class="t"/><circle cx="54" cy="54" r="' + R + '" class="v" style="stroke-dasharray:' + C.toFixed(1) + ";stroke-dashoffset:" + (C * (1 - pct / 100)).toFixed(1) + '"/></svg><strong>' + pct + "%</strong></div>" +
       '<div><h2 id="aldqTitle">' + head + '</h2><p class="aldq-p">' + sub + "</p></div></div>" +
-      '<div class="aldq-next"><b>To get verified</b><span>Take the real test on a laptop or desktop (Chrome or Edge). 30 questions, 20 minutes, you only share your screen. No camera, no phone video. Your first test is free.</span></div>' +
+      '<div class="aldq-next"><b>To get verified</b><span>Take the real test on a laptop or desktop (Chrome or Edge). 30 questions, 20 minutes, your laptop camera stays on and you share your screen. No phone video. Your first test is free.</span></div>' +
       '<div class="aldq-act">' +
         (phone
           ? '<button type="button" class="aldq-btn" data-q="laptop" data-q-focus>Send link to my laptop</button><button type="button" class="aldq-btn ghost" data-q="remind">Remind me tonight</button>'
@@ -196,7 +196,7 @@
     var f = function (d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
     var title = "Aldovra: take my " + clean(st && st.req && st.req.skill) + " test on the laptop";
     window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) + "&dates=" + f(start) + "/" + f(end) +
-      "&details=" + encodeURIComponent("Open https://aldovra.com/dashboard.html on a laptop with Chrome or Edge. 20 minutes, share your screen, no camera."), "_blank", "noopener");
+      "&details=" + encodeURIComponent("Open https://aldovra.com/dashboard.html on a laptop with Chrome or Edge. 20 minutes, camera on, share your screen."), "_blank", "noopener");
   }
 
   function onClick(e) {
