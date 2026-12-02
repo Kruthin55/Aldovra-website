@@ -729,7 +729,6 @@ function renderStats() {
       : null;
     return Boolean(
       latestForRequest &&
-      reportEvidence?.environment_video_url &&
       latestForRequest.evaluation_status === "completed" &&
       latestForRequest.verification_status === "eligible" &&
       Number(latestForRequest.percentage) >= 75,
@@ -810,7 +809,7 @@ function statusText(status) {
     evaluating: "Evaluating",
     completed: "Exam Completed",
     reattempt_required: "Reattempt Required",
-    environment_video_pending: "Environment Video Pending",
+    environment_video_pending: "Under review",
     payment_pending: "Payment Pending",
   };
   return map[status] || status || "Pending";
@@ -887,14 +886,12 @@ function renderProfileVerification() {
     if (report?.evaluation_status === "evaluating") {
       state = "progress";
     } else if (report?.evaluation_status === "completed") {
-      const reportEvidence = (evidence || []).find(
-        (item) => String(item.session_id || "") === String(report.session_id || ""),
-      );
-      if (!reportEvidence?.environment_video_url) {
-        state = "video_pending";
-      } else if (report.verification_status === "pending_review") {
+      /* 2 Dec 2026: no environment video; passed exams wait for our review */
+      if (report.verification_status === "eligible") {
+        state = "verified";
+      } else if (Number(report.percentage) >= 75 && ["pending", "pending_review"].includes(String(report.verification_status || ""))) {
         state = "video_review";
-      } else if (report.verification_status === "eligible") {
+      } else if (false) {
         state = "verified";
       } else {
         state = "reattempt";
@@ -918,9 +915,9 @@ function renderProfileVerification() {
     } else if (state === "reattempt") {
       statusLabel = "Reattempt Required";
     } else if (state === "video_pending") {
-      statusLabel = "Environment Video Pending";
+      statusLabel = "Passed, under review";
     } else if (state === "video_review") {
-      statusLabel = "Environment Video Under Review";
+      statusLabel = "Passed, under review";
     } else if (state === "progress") {
       statusLabel =
         report?.evaluation_status === "evaluating" ? "Evaluation in Progress" : "Assessment Approved";
@@ -1078,8 +1075,11 @@ No completed results yet.
       const reportEvidence = (evidence || []).find(
         (item) => String(item.session_id || "") === String(report.session_id || ""),
       );
-      status = reportEvidence?.environment_video_url ? "completed" : "environment_video_pending";
-      if (report.verification_status === "reattempt_required" && reportEvidence?.environment_video_url) {
+      /* 2 Dec 2026: no environment video. "environment_video_pending" now means a passed exam under review. */
+      const passedPending =
+        Number(report.percentage) >= 75 && ["pending", "pending_review"].includes(String(report.verification_status || ""));
+      status = passedPending ? "environment_video_pending" : "completed";
+      if (report.verification_status === "reattempt_required") {
         status = "reattempt_required";
       }
     }
@@ -1289,7 +1289,7 @@ ${(() => {
     reattemptFee !== null;
   const hints = {
     payment_pending: "Unlock this skill test to get it verified.",
-    approved: "Ready when you are. Keep your camera on and pick a quiet place.",
+    approved: "Ready when you are. Use a laptop with Chrome or Edge; you only share your screen.",
     pending: "We are preparing this assessment for you.",
   };
   const stats = hasScore
@@ -1326,7 +1326,7 @@ ${button}
   75% or above = Verified
   Below 75% = Reattempt Required
 */
-      if (status !== "environment_video_pending" && Number.isFinite(scoreValue) && scoreValue >= 75) {
+      if (Number.isFinite(scoreValue) && scoreValue >= 75) {
         resultCards.push(card.replace("status reattempt", "status completed"));
       } else {
         resultCards.push(card);
@@ -1802,19 +1802,18 @@ async function openResultModal(request) {
   const assessmentEvidence =
     (evidence || []).find((item) => String(item.session_id || "") === String(report.session_id || "")) ||
     null;
-  const environmentVideoUrl = String(assessmentEvidence?.environment_video_url || "").trim();
+  /* 2 Dec 2026: no environment video any more. A passed exam (75%+) waits for Aldovra to review the
+     screen recording; admin_review_exam sets "eligible" (approved) or "reattempt_required" (rejected). */
+  const environmentVideoUrl = "";
+  const passedScore = Number(report.percentage) >= 75;
   const environmentVideoRejected =
-    Boolean(environmentVideoUrl) &&
-    report.verification_status === "reattempt_required" &&
-    /not approved|rejected/i.test(String(report.result_message || ""));
-  const environmentVideoPending = report.evaluation_status === "completed" && !environmentVideoUrl;
+    passedScore && report.evaluation_status === "completed" && report.verification_status === "reattempt_required";
+  const environmentVideoPending = false;
   const environmentVideoUnderReview =
-    Boolean(environmentVideoUrl) && report.verification_status === "pending_review";
+    passedScore && report.evaluation_status === "completed" &&
+    ["pending", "pending_review"].includes(String(report.verification_status || ""));
   const reportEligible = report.verification_status === "eligible" && Number(report.percentage) >= 75;
-  const environmentVideoUnverified =
-    Boolean(environmentVideoUrl) &&
-    report.verification_status === "reattempt_required" &&
-    !environmentVideoRejected;
+  const environmentVideoUnverified = false;
   const statusClass =
     evaluating || environmentVideoPending || environmentVideoUnderReview
       ? "pending"
@@ -1824,11 +1823,11 @@ async function openResultModal(request) {
   const statusLabel = evaluating
     ? "Evaluation in Progress"
     : environmentVideoRejected
-      ? "Video Rejected — Re-upload Required"
+      ? "Not approved"
       : environmentVideoPending
-        ? "Environment Video Pending"
+        ? "Under review"
         : environmentVideoUnderReview
-          ? "Environment Video Under Review"
+          ? "Passed, under review"
           : reportEligible
             ? "Verified"
             : environmentVideoUnverified
@@ -1850,7 +1849,7 @@ async function openResultModal(request) {
   const performanceGuidance = !Number.isFinite(overall)
     ? "Your score is not available yet. Refresh after evaluation completes."
     : overall >= 75
-      ? "You met the 75% benchmark. Keep your environment video Unlisted until Aldovra finishes reviewing it."
+      ? "You met the 75% benchmark. Aldovra reviews your exam recording, usually within 48 hours, and then issues your certificate."
       : overall >= 65
         ? "You are close to the verification benchmark. Review subject-wise analysis, practise weaker topics, and aim for at least 75% on a reattempt."
         : "Start with the fundamentals and revisit incorrect answers. Use the subject-wise analysis to identify weak topics before trying again.";
@@ -1933,16 +1932,16 @@ async function openResultModal(request) {
     ? report.result_message ||
       "Your assessment was submitted successfully. Aldovra is evaluating your result."
     : environmentVideoPending
-      ? "Your score is ready. Upload your mobile-recorded exam environment video to YouTube as Unlisted, then submit the link here. Your result will be verified after review."
+      ? "Your score is ready."
       : environmentVideoUnderReview
-        ? "Your environment video link is saved. Aldovra is reviewing the evidence; your final verification status will appear here after review."
+        ? "You passed. Aldovra is reviewing your exam recording, usually within 48 hours. Your certificate appears as soon as it is approved. Nothing else to do."
         : reportEligible
-          ? report.result_message || "Your assessment and environment video have been verified by Aldovra."
+          ? report.result_message || "Your exam has been reviewed and verified by Aldovra."
           : environmentVideoUnverified
             ? report.result_message ||
-              "Your environment video was not approved. Please review the feedback or contact Aldovra support."
+              "Your exam was not approved. Please review the feedback or contact Aldovra support."
             : report.result_message ||
-              "Your assessment has been recorded. A score of at least 75% and approved environment evidence are required for verification.";
+              "Your assessment has been recorded. A score of at least 75% and an approved exam review are required for verification.";
 
   /* ======================================================
      SUBJECT SCORES
@@ -2503,7 +2502,7 @@ async function openResultModal(request) {
         ${esc(resultMessage)}
       </div>
 
-      ${environmentVideoRejected ? '<div role="alert" style="margin:12px 0;padding:12px 16px;border-radius:12px;background:#fff1f2;color:#be123c;font-weight:750;">Video rejected by Aldovra. Upload a new Unlisted video link below to request another review.</div>' : ""}
+      ${environmentVideoRejected ? '<div role="alert" style="margin:12px 0;padding:12px 16px;border-radius:12px;background:#fff1f2;color:#be123c;font-weight:750;">Your exam was not approved by Aldovra. ' + escapeHtml(report.result_message || "") + ' You can take a new attempt after 24 hours.</div>' : ""}
 
       ${
         Number.isFinite(overall)
@@ -2529,7 +2528,7 @@ async function openResultModal(request) {
       }
 
       ${
-        environmentVideoPending || environmentVideoRejected
+        false /* 2 Dec 2026: environment video link form retired */
           ? `
         <section class="ald-env-link-card" aria-labelledby="aldEnvLinkTitle">
           <h3 id="aldEnvLinkTitle">${environmentVideoRejected ? "Video rejected — upload a new link" : "Submit exam environment video link"}</h3>

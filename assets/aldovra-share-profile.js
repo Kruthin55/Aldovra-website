@@ -70,7 +70,7 @@
             '<a class="ald-share-btn" href="/cert/?' + encodeURIComponent(c.code) + '" target="_blank" rel="noopener">View certificate</a>' +
             '<a class="ald-share-btn li" href="' + esc(liAdd(c)) + '" target="_blank" rel="noopener">Add to LinkedIn</a></div></div>';
         }).join("")
-      : '<div class="ald-share-empty"><strong>No certificates yet</strong><span>Score 75% or more in an assessment and submit your environment video. Once the Aldovra team approves it, your certificate appears here automatically.</span></div>';
+      : '<div class="ald-share-empty"><strong>No certificates yet</strong><span>Score 75% or more in an assessment. Once the Aldovra team approves your exam recording, your certificate appears here automatically.</span></div>';
 
     section.innerHTML =
       '<div class="ald-share-head"><div>' +
@@ -79,7 +79,7 @@
         "<p>A free web page about you at <b>" + esc(url.replace("https://", "")) + "</b>. It lists only the skills you passed in an Aldovra test, each with a certificate anyone can check. Send the link to recruiters, or add it to your resume and LinkedIn.</p></div>" +
         '<span class="ald-share-pill ' + (s.is_public ? "on" : "") + '">' + (s.is_public ? "● Public" : "○ Private") + "</span></div>" +
       '<ol class="ald-share-steps">' +
-        '<li class="' + (certs.length ? "done" : "now") + '"><b>1</b><span><strong>Get a skill verified</strong>Score 75%+ and submit your setup video</span></li>' +
+        '<li class="' + (certs.length ? "done" : "now") + '"><b>1</b><span><strong>Get a skill verified</strong>Score 75%+ and pass our review</span></li>' +
         '<li class="' + (s.is_public && s.exists ? "done" : certs.length ? "now" : "") + '"><b>2</b><span><strong>Make it public</strong>Switch on below and press Save</span></li>' +
         '<li class="' + (s.is_public && s.exists && certs.length ? "now" : "") + '"><b>3</b><span><strong>Share the link</strong>WhatsApp, LinkedIn or your resume</span></li></ol>' +
       (certs.length ? "" : '<div class="ald-share-note">Your page is ready but empty for now. It starts showing skills after your first certificate, so get verified first, then share it.</div>') +

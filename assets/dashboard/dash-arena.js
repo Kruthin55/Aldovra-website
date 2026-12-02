@@ -170,7 +170,7 @@
       box.innerHTML =
         '<div class="arena-me-cta"><div>' +
         "<h3>You're not on the board " + scopeText + "</h3>" +
-        "<p>Pass any skill assessment at 75% or above and submit your exam environment video. Your verified skill instantly earns points and a rank.</p>" +
+        "<p>Pass any skill assessment at 75% or above. After our quick review, your verified skill earns points and a rank.</p>" +
         '</div><button type="button" class="arena-btn" data-arena-assess>Take an assessment →</button></div>';
       return;
     }

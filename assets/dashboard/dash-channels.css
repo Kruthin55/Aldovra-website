@@ -46,3 +46,35 @@ body.dark .aldch-tg, body.dark .aldrd-act a, body.dark .aldch-x, [data-theme="da
 body.dark .aldrd-kicker, body.dark .aldrd-tag, body.dark .aldch-kicker, body.dark .aldrd h3 em,
 [data-theme="dark"] .aldrd-kicker, [data-theme="dark"] .aldrd-tag, [data-theme="dark"] .aldch-kicker, [data-theme="dark"] .aldrd h3 em { color: #7cc495; }
 body.dark .aldch-foot button, [data-theme="dark"] .aldch-foot button { color: #c9cbc6; }
+
+/* 2 Dec 2026: popup sample message + Instagram row, daily line, source question */
+.aldch-sample { position: relative; display: grid; gap: 3px; margin: 0 0 14px; padding: 12px 14px 18px; border-radius: 14px 14px 14px 4px; background: #e3efe5; color: #0d0d12; font-size: 13.5px; line-height: 1.4; }
+.aldch-sample b { font-size: 13px; color: #14532d; }
+.aldch-sample i { position: absolute; right: 10px; bottom: 5px; font: 500 10.5px/1 "JetBrains Mono", monospace; font-style: normal; color: #5b6b60; }
+.aldch-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.alddl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: #fff; border: 1px solid #e4e1d8; color: #0d0d12; }
+.alddl-k { flex: none; font: 600 10.5px/1 "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: #14532d; padding: 6px 8px; border-radius: 999px; }
+.alddl p { flex: 1 1 260px; min-width: 0; margin: 0; font-size: 14px; line-height: 1.45; color: #3b3b44; }
+.alddl p b { color: #0d0d12; }
+.alddl-go { flex: none; border: 1px solid #14532d; background: #14532d; color: #fff; border-radius: 999px; padding: 9px 14px; font: 700 13.5px/1 "Inter Tight", system-ui, sans-serif; cursor: pointer; }
+.alddl-x { flex: none; border: 0; background: none; color: #6b6b75; font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+.aldsrc { display: grid; gap: 10px; margin: 14px 0; padding: 14px 16px; border-radius: 16px; background: #f7f6f2; border: 1px dashed #d8d4c8; color: #0d0d12; position: relative; }
+.aldsrc b { display: block; font-size: 15px; }
+.aldsrc span { font-size: 13px; color: #6b6b75; }
+.aldsrc-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.aldsrc-chips button { border: 1px solid #e4e1d8; background: #fff; color: #0d0d12; border-radius: 999px; padding: 8px 12px; font: 600 13px/1 "Inter Tight", system-ui, sans-serif; cursor: pointer; }
+.aldsrc-chips button:hover { border-color: #14532d; color: #14532d; }
+.aldsrc-skip { justify-self: start; border: 0; background: none; color: #6b6b75; font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; padding: 0; }
+body.dark .alddl, [data-theme="dark"] .alddl, body.dark .aldsrc, [data-theme="dark"] .aldsrc { background: #15181a; border-color: #2a2f2c; color: #f1f1ee; }
+body.dark .alddl p, [data-theme="dark"] .alddl p { color: #c9cbc6; }
+body.dark .alddl p b, [data-theme="dark"] .alddl p b { color: #f1f1ee; }
+body.dark .aldsrc-chips button, [data-theme="dark"] .aldsrc-chips button { background: #1c2021; color: #f1f1ee; border-color: #2a2f2c; }
+body.dark .aldch-sample, [data-theme="dark"] .aldch-sample { background: #16301f; color: #f1f1ee; }
+body.dark .aldch-sample b, [data-theme="dark"] .aldch-sample b { color: #7cc495; }
+.aldjm { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid #e4e1d8; background: #fff; color: #0d0d12; }
+.aldjm > div { flex: 1 1 220px; min-width: 0; }
+.aldjm b { display: block; font-size: 14.5px; }
+.aldjm span { font-size: 13px; color: #6b6b75; }
+.aldjm-btn { flex: none; border: 1px solid #14532d; background: #14532d; color: #fff; border-radius: 999px; padding: 9px 16px; font: 700 13.5px/1 "Inter Tight", system-ui, sans-serif; cursor: pointer; }
+.aldjm-btn.off { background: transparent; color: #14532d; }
+body.dark .aldjm, [data-theme="dark"] .aldjm { background: #15181a; border-color: #2a2f2c; color: #f1f1ee; }

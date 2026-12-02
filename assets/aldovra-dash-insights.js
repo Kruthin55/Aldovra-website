@@ -73,8 +73,7 @@
       { k: "resume", t: "Resume analysed", d: "We found the skills to verify", done: m.requests.length > 0 },
       { k: "exam", t: "Take an assessment", d: "Proctored, 20–30 minutes", done: m.attemptsTotal > 0 },
       { k: "pass", t: "Score 75% or more", d: m.best != null ? "Your best: " + Math.round(m.best) + "%" : "The verification benchmark", done: m.anyPass },
-      { k: "video", t: "Submit environment video", d: "A short YouTube (unlisted) link", done: m.anyVideo },
-      { k: "review", t: "Aldovra review", d: "Our team checks your exam setup", done: m.certCount > 0 },
+      { k: "review", t: "Aldovra review", d: "We check your exam recording, about 48 hours", done: m.certCount > 0 },
       { k: "share", t: "Share your proof", d: "Public profile + certificate", done: m.certCount > 0 && m.isPublic }
     ];
     var idx = steps.findIndex(function (s) { return !s.done; });
@@ -82,13 +81,12 @@
       resume: { text: "Upload your resume", go: "profile" },
       exam: { text: "Start your assessment", go: "assessments" },
       pass: { text: m.best != null ? "Reattempt to reach 75%" : "Start your assessment", go: "assessments" },
-      video: { text: "Submit your environment video", go: "assessments" },
       review: { text: "View your results", go: "assessments" },
       share: { text: "Share your verified profile", go: "verified-profile" }
     };
     var next = idx === -1 ? { text: "Share your certificate", go: "verified-profile" } : actions[steps[idx].k];
     var msg = idx === -1 ? "You're verified and visible. Keep adding skills to climb the Arena." :
-      steps[idx].k === "review" ? "Your video is with our team. You'll get your certificate as soon as it's approved." :
+      steps[idx].k === "review" ? "Your exam is with our team. You'll get your certificate as soon as it's approved." :
       steps[idx].k === "pass" && m.best != null ? "You're " + Math.max(1, Math.ceil(BENCH - m.best)) + "% away from your first verified skill." :
       (steps.length - idx) + " steps to your first verified skill.";
     return { steps: steps, idx: idx, next: next, msg: msg };

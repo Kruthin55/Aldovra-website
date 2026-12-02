@@ -1,0 +1,64 @@
+/* Quick skill check (2 Dec 2026) */
+.aldq, .aldq * { box-sizing: border-box; }
+.aldq { position: fixed; inset: 0; z-index: 9200; display: grid; place-items: center; padding: 16px; background: rgba(13,13,18,.5); opacity: 0; transition: opacity .2s ease; }
+.aldq.in { opacity: 1; }
+.aldq-card { position: relative; width: min(560px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; background: #fff; color: #0d0d12; border: 1px solid #e4e1d8; border-radius: 22px; padding: 26px 22px 20px; box-shadow: 0 24px 60px rgba(13,13,18,.2); font: 15px/1.5 "Inter Tight", system-ui, sans-serif; }
+.aldq-x { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f3f2ee; color: #0d0d12; font-size: 21px; line-height: 1; cursor: pointer; }
+.aldq-kicker { font: 600 11px/1.3 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #14532d; margin-right: 40px; }
+.aldq-card h2 { margin: 8px 40px 12px 0; font-size: clamp(20px, 5vw, 24px); line-height: 1.2; letter-spacing: -.02em; }
+.aldq-card h2 em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; color: #14532d; }
+.aldq-p { margin: 0 0 14px; color: #3b3b44; }
+.aldq-small { margin: 12px 0 0; font-size: 12.5px; color: #6b6b75; }
+.aldq-facts { list-style: none; margin: 4px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.aldq-facts li { background: #f3f2ee; border-radius: 14px; padding: 12px 10px; text-align: center; }
+.aldq-facts b { display: block; font-size: 26px; letter-spacing: -.03em; color: #14532d; }
+.aldq-facts span { font-size: 12.5px; color: #3b3b44; }
+.aldq-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.aldq-btn { border: 1px solid #14532d; border-radius: 999px; background: #14532d; color: #fff; padding: 12px 18px; font: 700 14.5px/1 "Inter Tight", system-ui, sans-serif; cursor: pointer; min-height: 44px; }
+.aldq-btn.ghost { background: transparent; color: #14532d; }
+.aldq-btn:disabled { opacity: .5; cursor: default; }
+.aldq-top { display: flex; justify-content: space-between; align-items: center; margin-right: 44px; font-weight: 600; font-size: 13.5px; color: #3b3b44; }
+.aldq-time { font: 700 15px/1 "JetBrains Mono", monospace; color: #14532d; background: #e3efe5; padding: 6px 10px; border-radius: 999px; }
+.aldq-time.low { color: #b42318; background: #fde8e6; }
+.aldq-bar { height: 5px; border-radius: 99px; background: #eeece6; margin: 12px 0 16px; overflow: hidden; }
+.aldq-bar i { display: block; height: 100%; background: #14532d; transition: width .25s ease; }
+.aldq-card h2.aldq-q { margin-right: 0; font-size: clamp(17px, 4.4vw, 19px); font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aldq-opts { display: grid; gap: 8px; }
+.aldq-opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; border: 1px solid #e4e1d8; background: #fbfaf7; color: #0d0d12; border-radius: 14px; padding: 12px; font: 500 15px/1.4 "Inter Tight", system-ui, sans-serif; cursor: pointer; min-height: 48px; }
+.aldq-opt i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 "JetBrains Mono", monospace; font-style: normal; background: #eeece6; color: #3b3b44; }
+.aldq-opt span { overflow-wrap: anywhere; padding-top: 2px; }
+.aldq-opt:hover { border-color: #14532d; }
+.aldq-opt.on { border-color: #14532d; background: #e3efe5; box-shadow: inset 0 0 0 1px #14532d; }
+.aldq-opt.on i { background: #14532d; color: #fff; }
+.aldq-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
+.aldq-res { display: flex; gap: 16px; align-items: center; margin: 6px 0 12px; }
+.aldq-ring { position: relative; flex: none; width: 96px; height: 96px; }
+.aldq-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.aldq-ring circle { fill: none; stroke-width: 10; }
+.aldq-ring .t { stroke: #e3efe5; }
+.aldq-ring .v { stroke: #14532d; stroke-linecap: round; transition: stroke-dashoffset .8s ease; }
+.aldq-ring strong { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; letter-spacing: -.03em; }
+.aldq-res h2 { margin-right: 0; }
+.aldq-next { display: grid; gap: 4px; background: #f3f2ee; border-radius: 14px; padding: 12px 14px; margin: 4px 0 14px; font-size: 14px; color: #3b3b44; }
+.aldq-next b { color: #0d0d12; }
+.aldq-rev { margin-top: 14px; border-top: 1px solid #eeece6; padding-top: 10px; }
+.aldq-rev summary { cursor: pointer; font-weight: 700; color: #14532d; padding: 6px 0; }
+.aldq-rev ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.aldq-rev li { padding: 10px 12px; border-radius: 12px; background: #f7f6f2; font-size: 13.5px; overflow-wrap: anywhere; }
+.aldq-rev li b { display: block; font-weight: 600; margin-bottom: 4px; white-space: pre-wrap; }
+.aldq-rev li.ok .aldq-ans { color: #14532d; }
+.aldq-rev li.no .aldq-ans { color: #8a3b12; }
+@media (max-width: 480px) {
+  .aldq { padding: 0; place-items: end stretch; }
+  .aldq-card { width: 100%; border-radius: 22px 22px 0 0; max-height: 94vh; max-height: 94dvh; padding: 22px 16px 18px; }
+  .aldq-res { flex-direction: column; align-items: flex-start; }
+  .aldq-act .aldq-btn { flex: 1 1 100%; }
+}
+body.dark .aldq-card, [data-theme="dark"] .aldq-card { background: #15181a; color: #f1f1ee; border-color: #2a2f2c; }
+body.dark .aldq-p, body.dark .aldq-next, body.dark .aldq-top, [data-theme="dark"] .aldq-p, [data-theme="dark"] .aldq-next, [data-theme="dark"] .aldq-top { color: #c9cbc6; }
+body.dark .aldq-x, body.dark .aldq-facts li, body.dark .aldq-next, body.dark .aldq-opt, body.dark .aldq-rev li,
+[data-theme="dark"] .aldq-x, [data-theme="dark"] .aldq-facts li, [data-theme="dark"] .aldq-next, [data-theme="dark"] .aldq-opt, [data-theme="dark"] .aldq-rev li { background: #1c2021; color: #f1f1ee; border-color: #2a2f2c; }
+body.dark .aldq-next b, [data-theme="dark"] .aldq-next b { color: #f1f1ee; }
+body.dark .aldq-opt.on, [data-theme="dark"] .aldq-opt.on { background: #1c2b21; }
+body.dark .aldq-kicker, body.dark .aldq-card h2 em, body.dark .aldq-facts b, body.dark .aldq-rev summary,
+[data-theme="dark"] .aldq-kicker, [data-theme="dark"] .aldq-card h2 em, [data-theme="dark"] .aldq-facts b, [data-theme="dark"] .aldq-rev summary { color: #7cc495; }

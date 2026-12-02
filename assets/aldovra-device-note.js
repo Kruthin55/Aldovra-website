@@ -1,6 +1,6 @@
 /* Aldovra device note (19 Nov 2026).
    Phones can browse jobs and results fine, but the proctored exam needs a laptop/desktop
-   (camera + screen sharing + fullscreen; phone browsers cannot share the screen).
+   (screen sharing + fullscreen; phone browsers cannot share the screen).
    Usage: <script src="/assets/aldovra-device-note.js" data-mode="dashboard|exam" defer></script>
    dashboard: small dismissible strip at the top of <main> (hidden for 7 days after "Got it").
    exam: a strip that stays, placed above the exam start card.
@@ -65,8 +65,8 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>' +
       "<div><b>" + (exam ? "Please take this test on a laptop or desktop" : "Taking a skill test? Use a laptop") + "</b>" +
       "<p>" + (exam
-        ? "The proctored test needs your camera, screen sharing and fullscreen, and phone browsers cannot share the screen. Open this page on a laptop or desktop with Chrome or Edge."
-        : "Jobs, results and your profile work fine on your phone. The proctored skill test needs a laptop or desktop (camera + screen sharing).") + "</p>" +
+        ? "The proctored test needs screen sharing and fullscreen, and phone browsers cannot share the screen. Open this page on a laptop or desktop with Chrome or Edge. No camera needed."
+        : "Jobs, results, your profile and the 5-minute Quick skill check work on your phone. The proctored test that gets you verified needs a laptop (screen sharing, no camera).") + "</p>" +
       '<div class="row"><button type="button" class="send">Send link to my laptop</button></div></div>' +
       (exam ? "" : '<button type="button" class="ok" aria-label="Hide this note">×</button>');
     main.insertBefore(box, main.firstChild);

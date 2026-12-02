@@ -89,11 +89,7 @@
     /* a passed skill without a certificate is one step from "verified", so it comes first */
     var passedReqs = d.reqs.filter(function (r) { return attemptsFor(r).some(passed); });
     if (passedReqs.length > d.certs) {
-      var vids = d.videoSessions || [];
-      var needVideo = passedReqs.filter(function (r) {
-        return !attemptsFor(r).some(function (a) { return passed(a) && a.session_id && vids.indexOf(String(a.session_id)) > -1; });
-      });
-      if (needVideo.length) return { k: "video", req: needVideo[0] };
+      /* 2 Dec 2026: no environment video any more; a passed exam only waits for our review */
       if (!d.certs) return { k: "review", req: passedReqs[0] };
     }
     var ready = d.reqs.filter(function (r) { return r.status === "approved" && !attemptsFor(r).length; });
@@ -134,7 +130,7 @@
   }
 
   function expectList(req) { return [
-    ["clock", (req ? req.qcount : 30) + " questions, " + (req ? req.minutes : 20) + " minutes"], ["video", "Camera on, in a quiet room"], ["test", "Stay in full screen, no new tabs"],
+    ["clock", (req ? req.qcount : 30) + " questions, " + (req ? req.minutes : 20) + " minutes"], ["video", "Laptop + Chrome or Edge. Share your screen, no camera"], ["test", "Stay in full screen, no new tabs"],
     ["badge", "75% or more = verified"], ["spark", "Not 75%? Retry after 24 hours"]
   ]; }
 
@@ -159,10 +155,18 @@
     } else if (s.k === "ready") {
       title = "Your <em>" + esc(s.req.skill) + "</em> test is ready.";
       sub = "Pass with 75% or more and your profile shows a verified badge, you unlock Verified Matches, and you join the verified pool recruiters on Aldovra search." + (s.more > 0 ? " " + s.more + " more test" + (s.more > 1 ? "s are" : " is") + " waiting after this one." : "");
-      chips = [s.req.qcount + " questions", s.req.minutes + " min", "Free"];
-      primary = { t: "Start " + s.req.skill + " test", a: "start", i: "play" };
-      extras = '<button type="button" class="aldm-btn ghost" data-aldm="warmup">' + svg("spark") + "Try 3 sample questions</button>" +
-               '<button type="button" class="aldm-btn ghost" data-aldm="remind">' + svg("bell") + "Remind me later</button>";
+      chips = [s.req.qcount + " questions", s.req.minutes + " min", "Free", "No camera"];
+      /* 2 Dec 2026: phones cannot share the screen, so on a phone the quick check comes first */
+      if (window.AldQuick && window.AldQuick.phoneLike()) {
+        primary = { t: "Quick skill check · 5 min", a: "warmup", i: "spark" };
+        extras = '<button type="button" class="aldm-btn ghost" data-aldm="laptop">' + svg("share") + "Send link to my laptop</button>" +
+                 '<button type="button" class="aldm-btn ghost" data-aldm="remind">' + svg("bell") + "Remind me later</button>";
+        sub = "The real test runs on a laptop (you only share your screen, no camera). On your phone, try a 5-minute quick check now and see how ready you are.";
+      } else {
+        primary = { t: "Start " + s.req.skill + " test", a: "start", i: "play" };
+        extras = '<button type="button" class="aldm-btn ghost" data-aldm="warmup">' + svg("spark") + "Quick skill check · 5 min</button>" +
+                 '<button type="button" class="aldm-btn ghost" data-aldm="remind">' + svg("bell") + "Remind me later</button>";
+      }
       expect = true;
     } else if (s.k === "continue") {
       kicker = "Test in progress";
@@ -175,16 +179,12 @@
       sub = (s.score != null ? "Your best score so far is " + s.score + "%. You need 75% to get verified. " : "") + "You get new questions each time, and you can retry 24 hours after your last attempt.";
       chips = ["New questions", "24-hour gap"];
       primary = { t: "Retry " + s.req.skill, a: "assessments", i: "play" };
-      extras = '<button type="button" class="aldm-btn ghost" data-aldm="warmup">' + svg("spark") + "Practise 3 questions</button>" +
+      extras = '<button type="button" class="aldm-btn ghost" data-aldm="warmup">' + svg("spark") + "Quick skill check · 5 min</button>" +
                '<button type="button" class="aldm-btn ghost" data-aldm="remind">' + svg("bell") + "Remind me later</button>";
-    } else if (s.k === "video") {
-      title = "You passed" + (s.req && s.req.skill ? " <em>" + esc(s.req.skill) + "</em>" : "") + ". <em>One last step.</em>";
-      sub = "Add your short environment video so our team can approve your result. Then your certificate is issued.";
-      primary = { t: "Add environment video", a: "assessments", i: "video" };
     } else if (s.k === "review") {
       kicker = "Under review";
-      title = "Your video is <em>being reviewed.</em>";
-      sub = "Our team reviews every environment video by hand. Your certificate appears here as soon as it is approved.";
+      title = "You passed" + (s.req && s.req.skill ? " <em>" + esc(s.req.skill) + "</em>" : "") + ". <em>We’re reviewing it.</em>";
+      sub = "Our team checks every passed exam recording by hand, usually within 48 hours. Your certificate appears here as soon as it is approved. Nothing else to do.";
       primary = { t: "See my assessments", a: "assessments", i: "test" };
     } else if (s.k === "verified") {
       kicker = "You’re verified";
@@ -264,7 +264,8 @@
       return;
     }
     if (a === "share") return goSection("verified-profile");
-    if (a === "warmup") return warmup(s && s.req);
+    if (a === "warmup") return window.AldQuick ? window.AldQuick.open(s && s.req) : warmup(s && s.req);
+    if (a === "laptop") return sendLaptop(b);
     if (a === "remind") return toggleRemind(s && s.req);
     if (a.indexOf("cal-") === 0) return addToCalendar(a.slice(4), s && s.req);
   }
@@ -304,7 +305,7 @@
     var start = remindAt[1], end = new Date(start.getTime() + 30 * 60000);
     var skill = req && req.skill ? req.skill : "skill";
     var title = "Aldovra: take your " + skill + " test";
-    var details = (req ? req.qcount + " questions, about " + req.minutes + " minutes" : "About 20 minutes") + ". Keep your camera on and sit in a quiet room. Start here: https://aldovra.com/dashboard.html";
+    var details = (req ? req.qcount + " questions, about " + req.minutes + " minutes" : "About 20 minutes") + ". Use a laptop with Chrome or Edge; you only share your screen. Start here: https://aldovra.com/dashboard.html";
     if (kind === "google") {
       var url = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
         "&dates=" + fmt(start) + "/" + fmt(end) + "&details=" + encodeURIComponent(details) + "&location=" + encodeURIComponent("https://aldovra.com/dashboard.html");
@@ -320,6 +321,14 @@
     }
     toast("Reminder set for " + remindAt[0].toLowerCase() + ". See you then.");
     card.querySelector(".aldm-remind").hidden = true;
+  }
+
+  function sendLaptop(btn) {
+    var url = location.origin + "/dashboard.html";
+    var text = "Open Aldovra on my laptop to take my skill test: " + url;
+    if (navigator.share) { navigator.share({ title: "Aldovra", text: text, url: url }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Link copied. Open it on your laptop."); }, function () { location.href = "https://wa.me/?text=" + encodeURIComponent(text); });
+    else location.href = "https://wa.me/?text=" + encodeURIComponent(text);
   }
 
   /* ---------------- warm-up ---------------- */

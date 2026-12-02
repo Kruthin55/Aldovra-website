@@ -9,6 +9,7 @@
 
   var WA = "https://whatsapp.com/channel/0029VbEAgbc9Gv7PYRDHFP3e";
   var TG = "https://t.me/aldovrajobs";
+  var IG = "https://instagram.com/aldovra.in";
   var KEY = "aldovra-channels-state";      // "joined" | "<timestamp until which the popup stays hidden>"
   var VISITS = "aldovra-visit-count";
   var userId = null, shown = false;
@@ -59,18 +60,22 @@
     box.innerHTML =
       '<div class="aldch-card" role="dialog" aria-modal="true" aria-labelledby="aldchTitle">' +
         '<button class="aldch-x" type="button" aria-label="Close" data-ch="later">×</button>' +
-        '<div class="aldch-kicker">Free · daily</div>' +
-        '<h2 id="aldchTitle">Get fresher jobs on WhatsApp every morning</h2>' +
+        '<div class="aldch-kicker">Free · every morning</div>' +
+        '<h2 id="aldchTitle">Today’s fresher jobs, straight to your phone</h2>' +
+        '<div class="aldch-sample" aria-hidden="true"><b>Aldovra Fresher Jobs</b><span>10 new fresher jobs today · Wipro, Deloitte, Amazon…</span><span>Tip: a verified skill gets you noticed faster.</span><i>7:05 AM</i></div>' +
         "<ul>" +
-          "<li>New fresher jobs from company career sites, checked every day</li>" +
-          "<li>Short tips to clear your skill test and get verified</li>" +
+          "<li>10 fresh jobs every morning from company career sites, checked daily</li>" +
+          "<li>One short tip a day to clear your skill test</li>" +
           "<li>First news when verified profiles open to recruiters in Q2 2027</li>" +
         "</ul>" +
         '<div class="aldch-btns">' +
-          '<a class="aldch-wa" href="' + WA + '" target="_blank" rel="noopener" data-ch="whatsapp">' + icon("whatsapp") + "Join WhatsApp channel</a>" +
-          '<a class="aldch-tg" href="' + TG + '" target="_blank" rel="noopener" data-ch="telegram">' + icon("telegram") + "Join Telegram</a>" +
+          '<a class="aldch-wa" href="' + WA + '" target="_blank" rel="noopener" data-ch="whatsapp">' + icon("whatsapp") + "Join on WhatsApp</a>" +
+          '<div class="aldch-row">' +
+            '<a class="aldch-tg" href="' + TG + '" target="_blank" rel="noopener" data-ch="telegram">' + icon("telegram") + "Telegram</a>" +
+            '<a class="aldch-tg" href="' + IG + '" target="_blank" rel="noopener" data-ch="instagram">' + icon("instagram") + "Instagram</a>" +
+          "</div>" +
         "</div>" +
-        '<p class="aldch-note">WhatsApp channels keep your number private. Nobody in the channel can see it.</p>' +
+        '<p class="aldch-note">Free. WhatsApp channels keep your number private: nobody in the channel can see it.</p>' +
         '<div class="aldch-foot"><button type="button" data-ch="already">I have already joined</button><button type="button" data-ch="later">Maybe later</button></div>' +
       "</div>";
     document.body.appendChild(box);
@@ -82,6 +87,7 @@
       if (!t) { if (e.target === box) closePopup(box, String(Date.now() + 7 * 864e5)); return; }
       var k = t.getAttribute("data-ch");
       if (k === "whatsapp" || k === "telegram") { log(k, "join", "popup"); setTimeout(function () { closePopup(box, "joined"); }, 300); return; }
+      if (k === "instagram") { log("instagram", "join", "popup"); return; }
       if (k === "already") { log("whatsapp", "already", "popup"); closePopup(box, "joined"); return; }
       closePopup(box, String(Date.now() + 7 * 864e5));
     });
@@ -94,6 +100,130 @@
     var visits = Number(ls(VISITS) || 1);
     // Second visit onwards: after a few seconds. First visit: let the student look around for 25 s first.
     setTimeout(showPopup, visits >= 2 ? 4000 : 25000);
+  }
+
+  /* ---------------- daily motivation line (2 Dec 2026) ----------------
+     One honest line a day (rotates by IST date) above the next-step card, for students who are not verified
+     yet. The button runs the next-step card's main action (start test, quick check on a phone, upload resume). */
+  var LINES = [
+    ["Your resume says it. A verified badge proves it.", "One 20-minute test, first one free."],
+    ["Recruiters skim 100 resumes that all say “Python, SQL, Excel”.", "A proof link is what makes yours different."],
+    ["5 minutes on your phone tells you how ready you are.", "Try today’s quick skill check."],
+    ["{jobs} live fresher jobs right now.", "Verified students will be the first ones recruiters who join Aldovra see from Q2 2027."],
+    ["No camera. No phone video.", "Just your laptop screen and 20 minutes."],
+    ["Missed 75%? You get new questions next time.", "Every attempt shows you exactly what to practise."],
+    ["First test free. After that, one masala dosa (₹49).", "We never charge for a job."],
+    ["Q1 2027 is the verification window.", "The verified pool goes to recruiters who join Aldovra from April."],
+    ["Small step today: one skill.", "Pass it, add the certificate to LinkedIn, done."],
+    ["The best time to verify was yesterday.", "The second best is tonight after dinner."],
+    ["Your college does not decide your skills. Your score does.", "Prove one skill this week."],
+    ["Add “Aldovra Verified: SQL (82%)” to your resume.", "That line opens conversations."],
+    ["Nervous about the test? Start with the 5-minute quick check.", "It is practice, nothing is saved against you."],
+    ["Two verified skills and we prepare a resume for you, free.", "Start with the first one today."]
+  ];
+  function istDay() { return Math.floor((Date.now() + 5.5 * 36e5) / 864e5); }
+  var jobsLive = null;
+  function dailyLine(isVerified) {
+    if (isVerified || document.getElementById("aldDaily")) return;
+    var hideKey = "aldovra-daily-hidden";
+    if (ls(hideKey) === String(istDay())) return;
+    var anchor = document.querySelector(".aldm");
+    if (!anchor || !anchor.parentNode) return;
+    var line = LINES[istDay() % LINES.length];
+    var el = document.createElement("div");
+    el.id = "aldDaily";
+    el.className = "alddl";
+    el.setAttribute("role", "note");
+    var fill = function (t) { return t.replace("{jobs}", jobsLive ? jobsLive.toLocaleString("en-IN") : "800+"); };
+    el.innerHTML = '<span class="alddl-k">Today</span><p><b>' + fill(line[0]) + "</b> " + fill(line[1]) + "</p>" +
+      '<button type="button" class="alddl-go" data-dl="go">Do it now</button><button type="button" class="alddl-x" data-dl="x" aria-label="Hide for today">×</button>';
+    anchor.parentNode.insertBefore(el, anchor);
+    el.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-dl]"); if (!t) return;
+      if (t.getAttribute("data-dl") === "x") { ls(hideKey, String(istDay())); el.remove(); return; }
+      var main = document.querySelector(".aldm .aldm-btn.primary, .aldm [data-aldm]");
+      if (main) main.click(); else goSection("assessments");
+    });
+    if (jobsLive == null && /\{jobs\}/.test(line.join(" "))) {
+      db.rpc("jobs_trust_stats").then(function (r) {
+        var d = r && r.data; d = Array.isArray(d) ? d[0] : d;
+        if (d && d.live_jobs) { jobsLive = Number(d.live_jobs); var b = el.querySelector("p"); if (b) b.innerHTML = "<b>" + fill(line[0]) + "</b> " + fill(line[1]); }
+      }, function () {});
+    }
+  }
+
+  /* ---------------- where did you hear about us (2 Dec 2026) ---------------- */
+  var SOURCES = ["Instagram", "WhatsApp", "Telegram", "Google search", "LinkedIn", "YouTube", "Friend or college", "Other"];
+  function deviceKind() {
+    var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    return coarse ? (Math.min(screen.width, screen.height) < 600 ? "phone" : "tablet") : "desktop";
+  }
+  async function sourceFlow() {
+    if (!userId || ls("aldovra-source-done") === userId) return;
+    var r = await db.from("signup_sources").select("answer").eq("user_id", userId).maybeSingle();
+    if (r.error) return;
+    if (!r.data) {
+      var ft = {};
+      try { ft = JSON.parse(ls("aldovra-first-touch") || "{}") || {}; } catch (e) {}
+      var row = { user_id: userId, referrer: ft.referrer || null, utm_source: ft.utm_source || null, utm_medium: ft.utm_medium || null,
+        utm_campaign: ft.utm_campaign || null, landing: ft.landing || null, device: deviceKind() };
+      var ins = await db.from("signup_sources").insert(row);
+      if (ins.error) return;
+    } else if (r.data.answer) { ls("aldovra-source-done", userId); return; }
+    if (ls("aldovra-source-skip") === userId) return;
+    setTimeout(askSource, 2500);
+  }
+  function askSource() {
+    if (document.getElementById("aldSrc")) return;
+    var anchor = document.getElementById("aldRoad") || document.querySelector(".aldm");
+    if (!anchor || !anchor.parentNode) return;
+    var el = document.createElement("section");
+    el.id = "aldSrc"; el.className = "aldsrc";
+    el.setAttribute("aria-labelledby", "aldSrcT");
+    el.innerHTML = '<div><b id="aldSrcT">Quick question: how did you find Aldovra?</b><span>One tap. It helps us reach more freshers like you.</span></div>' +
+      '<div class="aldsrc-chips">' + SOURCES.map(function (x) { return '<button type="button" data-src="' + x + '">' + x + "</button>"; }).join("") + "</div>" +
+      '<button type="button" class="aldsrc-skip" data-src="">Skip</button>';
+    anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    el.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-src]"); if (!t) return;
+      var v = t.getAttribute("data-src");
+      if (!v) { ls("aldovra-source-skip", userId); el.remove(); return; }
+      db.from("signup_sources").update({ answer: v, answered_at: new Date().toISOString() }).eq("user_id", userId).then(function () {}, function () {});
+      ls("aldovra-source-done", userId);
+      el.innerHTML = '<div><b>Thank you!</b><span>Tell one friend who is job hunting about the free first test.</span></div>';
+      setTimeout(function () { el.remove(); }, 2600);
+    });
+  }
+
+  /* ---------------- daily job email opt-in (2 Dec 2026) ----------------
+     Sits under the WhatsApp/Telegram strip in Jobs. Emails are sent by send-job-alerts (Brevo) each morning. */
+  function jobEmailCard(tries) {
+    tries = tries || 0;
+    var host = document.getElementById("aldvWaBox");
+    if (!host) { if (tries < 20) setTimeout(function () { jobEmailCard(tries + 1); }, 1500); return; }
+    if (document.getElementById("aldJobMail")) return;
+    db.from("job_alert_prefs").select("enabled").eq("user_id", userId).maybeSingle().then(function (r) {
+      if (r.error || document.getElementById("aldJobMail")) return;
+      var on = !!(r.data && r.data.enabled);
+      var el = document.createElement("div");
+      el.id = "aldJobMail"; el.className = "aldjm";
+      var paint = function () {
+        el.innerHTML = '<div><b>' + (on ? "Daily job email is on" : "Get your 5 best-matching jobs by email") + "</b><span>" +
+          (on ? "Every morning around 8 AM, matched to your resume. One tap to stop." : "Every morning around 8 AM, matched to your resume skills. Free, stop any time.") +
+          '</span></div><button type="button" class="aldjm-btn' + (on ? " off" : "") + '" aria-pressed="' + on + '">' + (on ? "Turn off" : "Turn on") + "</button>";
+      };
+      paint();
+      host.appendChild(el);
+      el.addEventListener("click", function (e) {
+        var b = e.target.closest(".aldjm-btn"); if (!b) return;
+        b.disabled = true;
+        db.rpc("set_job_alerts", { p_enabled: !on }).then(function (x) {
+          if (x.error) { b.disabled = false; if (window.AldToast) window.AldToast("Could not save. Please try again."); return; }
+          on = !on; paint();
+          if (window.AldToast) window.AldToast(on ? "Done. Your first job email arrives tomorrow morning." : "Job emails turned off.");
+        }, function () { b.disabled = false; });
+      });
+    });
   }
 
   /* ---------------- roadmap card ---------------- */
@@ -138,6 +268,14 @@
     setTimeout(roadmap, 1200);
     setTimeout(roadmap, 4000);   // the mission / resume cards may arrive later; insert once they exist
     schedulePopup();
+    setTimeout(sourceFlow, 3000);
+    if (userId) jobEmailCard();
+    // daily line waits for the next-step card; skip it for students who already hold a certificate
+    setTimeout(function () {
+      if (!userId) return;
+      db.from("skill_certificates").select("id", { count: "exact", head: true }).eq("user_id", userId).is("revoked_at", null)
+        .then(function (r) { dailyLine(!r.error && (r.count || 0) > 0); }, function () { dailyLine(false); });
+    }, 2500);
   });
   // Jobs-section WhatsApp/Telegram strip (dash-jobs-value.js) also counts.
   document.addEventListener("click", function (e) {

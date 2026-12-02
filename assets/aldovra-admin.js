@@ -93,7 +93,7 @@
   var TABS = [
     { id: "overview", label: "Overview" },
     { id: "students", label: "Students", sections: ["studentDirectory"] },
-    { id: "reviews", label: "Video reviews", sections: ["environmentVideoReviewQueue"] },
+    { id: "reviews", label: "Exam reviews", sections: ["environmentVideoReviewQueue"] },
     { id: "verified", label: "Verified students" },
     { id: "certificates", label: "Certificates" },
     { id: "recruiters", label: "Recruiters" },
@@ -191,7 +191,7 @@
           kpi("Students", num(o.students_total), "+" + num(o.students_7d) + " this week", { go: "students" }) +
           kpi("Exams today", num(o.exams_today), num(o.exams_7d) + " in 7 days") +
           kpi("Pass rate (30d)", pct(o.pass_rate_30d), "scores 75% or more") +
-          kpi("Video reviews waiting", num(o.pending_video_reviews), o.pending_video_reviews ? "Review now →" : "Queue is clear", { go: "reviews", alert: o.pending_video_reviews > 0 }) +
+          kpi("Exam reviews waiting", num(o.pending_video_reviews), o.pending_video_reviews ? "Review now →" : "Queue is clear", { go: "reviews", alert: o.pending_video_reviews > 0 }) +
           kpi("Active certificates", num(o.certificates_active), "+" + num(o.certificates_30d) + " in 30 days", { go: "certificates" }) +
           kpi("Recruiter requests", num(recPending), recPending ? "Approve or reject →" : "No requests waiting", { go: "recruiters", alert: recPending > 0 }) +
           kpi("Public profiles", num(o.public_profiles), "students sharing their link") +
@@ -331,7 +331,7 @@
     if (!p.dataset.ready) {
       p.dataset.ready = "1";
       p.innerHTML = '<div class="adm-head"><div><div class="adm-kicker">Verified skills</div><h2>Certificates</h2>' +
-        "<p>Issued automatically when you approve a 75%+ result's environment video. Revoking withdraws that approval.</p></div></div>" +
+        "<p>Issued automatically when you approve a 75%+ exam in Exam reviews. Revoking withdraws that approval.</p></div></div>" +
         '<div class="adm-filters"><input type="search" id="admCertQ" placeholder="Search name, email, skill or ALD- code…" aria-label="Search certificates">' +
         '<select id="admCertStatus" aria-label="Certificate status"><option value="active">Active</option><option value="revoked">Revoked</option><option value="all">All</option></select></div>' +
         '<div id="admCertBody"></div>';
@@ -750,15 +750,31 @@
       '<button class="adm-btn sm" type="button" id="admPostPrev">← Previous</button><button class="adm-btn sm" type="button" id="admPostNext">Next →</button>' +
       (off ? '<button class="adm-btn sm" type="button" id="admPostToday">Back to today</button>' : "") +
       '<a class="adm-btn sm" href="https://whatsapp.com/channel/0029VbEAgbc9Gv7PYRDHFP3e" target="_blank" rel="noopener">Open WhatsApp channel</a></div></div>' +
+      '<div class="adm-card"><h3>Where students come from <span class="adm-note">(last 30 days; one-tap answer + first website visit, tracked since 2 Dec 2026)</span></h3><div id="admSrcBody"><div class="adm-loading">Loading…</div></div></div>' +
       '<div class="adm-card"><h3>Students who tapped Join</h3><div id="admChBody"><div class="adm-loading">Loading…</div></div></div>';
     $("#admPostCopy").onclick = function () { copyText(post.replace(/\\n/g, "\n"), this); };
     $("#admPostPrev").onclick = function () { p.dataset.off = String(off - 1); loadChannels(); };
     $("#admPostNext").onclick = function () { p.dataset.off = String(off + 1); loadChannels(); };
     if ($("#admPostToday")) $("#admPostToday").onclick = function () { p.dataset.off = "0"; loadChannels(); };
+    rpc("admin_signup_sources", { p_days: 30 }).then(function (d) {
+      d = d || {};
+      var bar = function (title, arr) {
+        arr = Array.isArray(arr) ? arr : [];
+        if (!arr.length) return "";
+        var max = Math.max.apply(null, arr.map(function (x) { return x.n; })) || 1;
+        return '<div style="margin-top:10px"><b style="font-size:13px">' + esc(title) + "</b>" + arr.slice(0, 10).map(function (x) {
+          return '<div style="display:grid;grid-template-columns:minmax(0,170px) 1fr 40px;gap:8px;align-items:center;font-size:13px;margin-top:5px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.k) +
+            '</span><span style="height:8px;border-radius:9px;background:#e3efe5;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(100 * x.n / max) + '%;background:#14532d"></i></span><span class="mono">' + num(x.n) + "</span></div>";
+        }).join("") + "</div>";
+      };
+      $("#admSrcBody").innerHTML = '<p class="adm-note">' + num(d.students || 0) + " new students · " + num(d.answered || 0) + " answered the question</p>" +
+        bar("They said", d.by_answer) + bar("First visit came from", d.by_referrer) + bar("Campaign links (utm_source)", d.by_utm) + bar("Device", d.by_device) +
+        '<p class="adm-note" style="margin-top:10px">Tip: share links like aldovra.com/?utm_source=instagram&amp;utm_campaign=reel1 to see which post brings signups.</p>';
+    }).catch(function (e) { $("#admSrcBody").innerHTML = errBox(e); });
     rpc("admin_channel_joins", { p_limit: 300 }).then(function (d) {
       d = d || {};
       var rows = Array.isArray(d.rows) ? d.rows : [], t = d.totals || {};
-      $("#admChBody").innerHTML = '<p class="adm-note">' + num(d.students || 0) + " students · WhatsApp " + num(t.whatsapp || 0) + " · Telegram " + num(t.telegram || 0) + "</p>" +
+      $("#admChBody").innerHTML = '<p class="adm-note">' + num(d.students || 0) + " students · WhatsApp " + num(t.whatsapp || 0) + " · Telegram " + num(t.telegram || 0) + " · Instagram " + num(t.instagram || 0) + "</p>" +
         (rows.length ? '<div class="adm-recs">' + rows.map(function (r) {
           return '<div class="adm-rec"><div class="adm-rec-main"><b>' + esc(r.name) + '</b><span class="adm-rec-meta"><span class="mono">' + esc(r.email || "") + "</span>" +
             (r.city ? " · " + esc(r.city) : "") + (r.career_track ? " · " + esc(r.career_track) : "") + " · " + esc(when(r.last_at)) + "</span></div>" +

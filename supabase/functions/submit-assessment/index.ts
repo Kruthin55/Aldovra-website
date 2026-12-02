@@ -225,11 +225,14 @@ Deno.serve(async (req) => {
     const totalQuestions = questions.length;
     const percentage = totalQuestions > 0 ? Number(((score / totalQuestions) * 100).toFixed(2)) : 0;
 
-    // A score is not verified until the student submits the required
-    // environment-video evidence link. The score itself remains visible.
+    // 2 Dec 2026: no environment video any more. A passed exam (75%+) waits for Aldovra to review
+    // the screen recording (admin_review_exam); the certificate is issued after that review.
+    const passed = percentage >= 75;
     const verificationStatus = "pending";
-    const resultMessage =
-      "Your assessment score is ready. Submit your YouTube Unlisted environment video link to complete verification.";
+    const detailsStatus = passed ? "pending_review" : "pending";
+    const resultMessage = passed
+      ? `You scored ${percentage}%. Aldovra will review your exam recording, usually within 48 hours, and then issue your certificate.`
+      : `You scored ${percentage}%. You need 75% to get verified. You can try again after 24 hours.`;
 
     const categoryScores = calculateCategoryScores(questions, answerMap);
 
@@ -303,18 +306,17 @@ Deno.serve(async (req) => {
       .single();
     if (finalReportError) throw finalReportError;
 
-    /* Verified-skill sync is deferred: the video-link submission function marks the
-       skill verified only after evidence has been linked and score >= 75. */
-    const { error: evidenceNotificationError } = await admin
+    /* Verified-skill sync happens when an admin approves the exam (admin_review_exam). */
+    const { error: resultNotificationError } = await admin
       .from("notifications")
       .insert({
         user_id: user.id,
-        title: "Environment video link required",
-        message: "Your assessment score is ready. Add your YouTube Unlisted environment video link to complete verification.",
-        type: "assessment_evidence",
+        title: passed ? `You passed ${session.skill_name || "your skill test"}` : "Your test result is ready",
+        message: resultMessage,
+        type: "assessment",
       });
-    if (evidenceNotificationError) {
-      console.warn("Environment video notification warning:", evidenceNotificationError.message);
+    if (resultNotificationError) {
+      console.warn("Result notification warning:", resultNotificationError.message);
     }
 
     /* ---------- SYNC ASSESSMENT REQUEST ---------- */
@@ -335,7 +337,7 @@ Deno.serve(async (req) => {
       if (requestDetails?.id) {
         const { error: detailsUpdateError } = await admin
           .from("assessment_request_details")
-          .update({ score: percentage, verification_status: verificationStatus })
+          .update({ score: percentage, verification_status: detailsStatus })
           .eq("id", requestDetails.id);
         if (detailsUpdateError) console.warn("Request details sync warning:", detailsUpdateError.message);
       }

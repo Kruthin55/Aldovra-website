@@ -23,7 +23,7 @@
         <div>
           <div class="kicker">Verified talent pool</div>
           <h1>Find proven <em>freshers.</em></h1>
-          <p>Students who passed a proctored Aldovra assessment (75%+), got their exam environment reviewed, and chose to be visible to recruiters.</p>
+          <p>Students who passed a proctored Aldovra assessment (75%+), had their exam recording reviewed, and chose to be visible to recruiters.</p>
         </div>
       </section>
 
@@ -107,7 +107,7 @@
     grid.innerHTML = rows.map(H.card).join("");
     more.hidden = !hasMore || view === "saved";
     if (!candidates.length) {
-      emptyState("No students have shared a verified profile yet.", "Once a student passes a skill assessment, gets the exam environment approved and opts in to recruiter discovery, their profile appears here. No sample or non-consented profiles are shown.");
+      emptyState("No students have shared a verified profile yet.", "Once a student passes a skill assessment, gets the exam recording approved and opts in to recruiter discovery, their profile appears here. No sample or non-consented profiles are shown.");
       countEl.textContent = "0 verified candidates";
     } else if (!rows.length) {
       emptyState(view === "saved" ? "Nothing saved yet" : "No candidates match these filters",
@@ -151,7 +151,7 @@
     if (!pf) return "";
     var bits = [];
     if (pf.questions) bits.push("Proctored · " + pf.questions + " q" + (pf.minutes ? " / " + pf.minutes + " min" : ""));
-    if (pf.environment_reviewed) bits.push("Setup video reviewed");
+    if (pf.environment_reviewed) bits.push("Exam recording reviewed");
     if (pf.integrity_events === 0) bits.push("No integrity issues");
     else if (pf.integrity_events > 0) bits.push(pf.integrity_events + " minor event" + (pf.integrity_events === 1 ? "" : "s") + " reviewed");
     return bits.length ? '<small class="drawer-proof" style="display:block;color:#14532d;margin-top:2px">' + esc(bits.join(" · ")) + "</small>" : "";

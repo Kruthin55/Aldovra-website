@@ -54,7 +54,7 @@
         "<div>" +
           '<div class="kicker reveal">Hiring workspace' + (me.company_name ? " · " + esc(me.company_name) : "") + "</div>" +
           '<h1 class="reveal">' + esc(greeting()) + ", <em>" + esc(first) + ".</em></h1>" +
-          '<p class="reveal">Every candidate here passed a proctored Aldovra assessment with 75% or more, and our team reviewed their exam environment.</p>' +
+          '<p class="reveal">Every candidate here passed a proctored Aldovra assessment with 75% or more, and our team reviewed their exam recording.</p>' +
         "</div>" +
         '<div class="reveal" style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn dark" href="/hr-candidates.html">Browse candidates →</a>' +
         '<a class="btn" href="/hr-candidates.html#saved">Saved (' + H.savedCount() + ")</a></div>" +
@@ -73,12 +73,12 @@
           '<section class="hr-sec"><div class="hr-sec-head"><div><div class="kicker">Fresh proof</div><h2 class="hr-h2">Recently <em>verified</em></h2></div>' +
             '<a href="/hr-candidates.html">See all candidates →</a></div><div class="cand-grid" id="recentGrid">' + recent.map(H.card).join("") + "</div></section>"
         : '<section class="hr-sec"><div class="hr-state reveal"><strong>No students have shared a verified profile yet.</strong>' +
-            "<span>As students pass assessments (75%+), get their environment video approved and choose to be visible to recruiters, they'll appear here automatically.</span></div></section>") +
+            "<span>As students pass assessments (75%+), get their exam recording approved and choose to be visible to recruiters, they'll appear here automatically.</span></div></section>") +
       '<section class="hr-sec"><div class="hr-sec-head"><div><div class="kicker">Why trust it</div><h2 class="hr-h2">How Aldovra <em>verifies</em></h2></div></div>' +
         '<div class="hr-trust">' +
           '<div class="reveal"><b>01</b><strong>Proctored test</strong><span>Timed, camera-on exam with fresh questions for every attempt.</span></div>' +
           '<div class="reveal"><b>02</b><strong>75% benchmark</strong><span>Only scores of 75% or more become a verified skill.</span></div>' +
-          '<div class="reveal"><b>03</b><strong>Human review</strong><span>Our team reviews the exam environment before the certificate is issued.</span></div>' +
+          '<div class="reveal"><b>03</b><strong>Human review</strong><span>Our team reviews the exam recording before the certificate is issued.</span></div>' +
         "</div></section>";
 
     var grid = document.getElementById("recentGrid");

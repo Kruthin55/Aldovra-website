@@ -18,7 +18,7 @@
     var pctText = (Math.round(pct * 100) / 100).toString();
     var b = band(pct, data.verification_status);
     var paymentsLive = !!opts.paymentsLive;
-    var fee = b === "near" ? 50 : 100;
+    var fee = 49;
     var retryDate = new Date(Date.now() + 864e5);
     var correct = data.score != null ? data.score : "—";
     var total = data.total_questions != null ? data.total_questions : (opts.total || "—");
@@ -27,11 +27,11 @@
     var copy = {
       pass: {
         chip: "Verified-eligible", head: "You did it! <em>Skill proven.</em>",
-        sub: "You scored 75% or above. One last step makes it official on your profile.",
+        sub: "You scored 75% or above. Our team now reviews your exam recording, usually within 48 hours. Nothing else to do.",
         aldo: "Yay! You're verified-eligible! 🎉",
         steps: [
-          ["Submit your exam environment video", "Required to finish verification. Paste your YouTube Unlisted link in the box above."],
-          ["Get verified on your profile", "Once the video is reviewed, your skill shows as verified to HRs and recruiters."],
+          ["We review your exam recording", "Usually within 48 hours. You will get a notification on your dashboard."],
+          ["Your certificate is issued", "Your skill shows as verified on your profile, with a proof link for LinkedIn and your resume."],
           ["Earn Arena points & apply", "Your verified skill earns leaderboard points. Use it to apply for matching fresher jobs."]
         ]
       },
@@ -40,7 +40,6 @@
         sub: "You're just below the 75% verification line. A focused reattempt can get you verified.",
         aldo: "So close! You've got this next time 💪",
         steps: [
-          ["Submit your exam environment video", "Needed to complete this attempt's record. Paste the link in the box above."],
           ["Revise your weaker areas", "Check the category breakdown below and practise those topics this week."],
           ["Reattempt from " + fmtDate(retryDate), (paymentsLive ? "Reattempt fee: ₹49, one price for every attempt." : "Reattempts are free for now while Aldovra launches.") + " Up to 10 attempts per skill in 30 days."]
         ]
@@ -50,7 +49,6 @@
         sub: "Every expert started here. Your result is saved; use it as a map of what to learn next.",
         aldo: "Every attempt makes you stronger. Let's go again! 🌱",
         steps: [
-          ["Submit your exam environment video", "Needed to complete this attempt's record. Paste the link in the box above."],
           ["Learn the gaps", "Focus on the lowest categories below — free resources are linked from your dashboard."],
           ["Reattempt from " + fmtDate(retryDate), (paymentsLive ? "Reattempt fee: ₹49, one price for every attempt." : "Reattempts are free for now while Aldovra launches.") + " Up to 10 attempts per skill in 30 days."]
         ]
@@ -84,9 +82,8 @@
           '<div><b>' + esc(correct) + '</b><span>Correct answers</span></div>' +
           '<div><b>' + esc(total) + '</b><span>Questions</span></div>' +
           '<div><b>' + esc(pctText) + '%</b><span>Accuracy</span></div>' +
-          '<div><b>' + (b === "pass" ? "Eligible" : (paymentsLive ? "₹" + fee : "Free")) + '</b><span>' + (b === "pass" ? "Verification" : "Reattempt fee") + "</span></div>" +
+          '<div><b>' + (b === "pass" ? "In review" : (paymentsLive ? "₹" + fee : "Free")) + '</b><span>' + (b === "pass" ? "Verification" : "Reattempt fee") + "</span></div>" +
         "</div>" +
-        (opts.db && opts.sessionId && global.AldovraVideoLink ? '<div class="arx-video"><h2>Submit your environment video</h2><p>Upload the phone recording of your exam room to YouTube as <b>Unlisted</b>, then paste the link here.</p><div data-arx-video></div></div>' : "") +
         (catRows.length ? '<div class="arx-cats"><h2>Performance by category</h2>' + catRows.map(function (r, i) {
           return '<div class="arx-cat' + (i === 0 && r[1] < 75 ? " weak" : "") + '"><p><span>' + esc(r[0]) + (i === 0 && r[1] < 75 ? ' <em>focus here</em>' : "") + "</span><b>" + r[1] + '%</b></p><div class="bar"><i style="--w:' + r[1] + '%"></i></div></div>';
         }).join("") + "</div>" : "") +
@@ -94,11 +91,8 @@
           return '<li style="--i:' + i + '"><span class="n">0' + (i + 1) + "</span><div><strong>" + esc(s[0]) + "</strong><p>" + esc(s[1]) + "</p></div></li>";
         }).join("") + "</ol></div>" +
         '<div class="arx-actions">' +
-          (opts.db && opts.sessionId && global.AldovraVideoLink
-            ? '<a class="arx-btn primary" href="/dashboard.html#assessments">Go to my assessments <span>→</span></a>'
-            : '<a class="arx-btn primary" href="/dashboard.html#assessments">Submit environment video <span>→</span></a>') +
+          '<a class="arx-btn primary" href="/dashboard.html#assessments">Go to my assessments <span>→</span></a>' +
           '<a class="arx-btn" href="/dashboard.html">Go to dashboard</a>' +
-          (global.AldovraEnvGuide ? '<button type="button" class="arx-btn ghost" data-env-guide>▶ How to record the video</button>' : "") +
           '<a class="arx-btn ghost" href="/dashboard.html#jobs">Explore fresher jobs</a>' +
         "</div>" +
         '<p class="arx-foot">' + (data.attempt_id ? "Attempt ID " + esc(data.attempt_id) + " · " : "") + "Result saved securely to your Aldovra profile.</p>" +

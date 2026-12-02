@@ -540,14 +540,14 @@
     <section id="environmentVideoReviewQueue" class="request-card" style="margin:22px 0;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--surface);">
       <div class="page-title" style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;">
         <div>
-          <h2 style="margin:0;">Environment Video Review Queue</h2>
-          <p style="margin:6px 0 0;color:var(--muted);">Student-submitted YouTube Unlisted links appear here. Open the video, review the evidence, then approve or reject it.</p>
+          <h2 style="margin:0;">Exam reviews</h2>
+          <p style="margin:6px 0 0;color:var(--muted);">Exams scored 75%+ wait here. Open the screen recording (screenshots and flagged moments), then approve to issue the certificate or reject with a reason.</p>
         </div>
         <button class="btn btn-secondary" type="button" id="refreshEnvironmentVideoQueueBtn">Refresh queue</button>
       </div>
       <div id="environmentVideoQueueMessage" role="status" aria-live="polite" style="margin:12px 0;color:var(--muted);"></div>
       <div id="environmentVideoQueueList" class="requests">
-        <div class="loading">Loading submitted videos…</div>
+        <div class="loading">Loading passed exams…</div>
       </div>
     </section>
 
@@ -1059,8 +1059,8 @@ async function loadAdminStudents() {
         }
         (reports || []).forEach((report) => {
           const status = String(report.verification_status || "").toLowerCase();
-          const hasVideo = sessionsWithVideo.has(String(report.user_id) + ":" + String(report.session_id));
-          if (Number(report.percentage) >= 75 && ["verified", "eligible"].includes(status) && hasVideo) {
+          // 2 Dec 2026: no environment video needed; eligible/verified is set only by admin_review_exam.
+          if (Number(report.percentage) >= 75 && ["verified", "eligible"].includes(status)) {
             adminStudentVerification.set(report.user_id, true);
           }
         });
@@ -1796,161 +1796,106 @@ document.getElementById("jobSourcesList")?.addEventListener("click", (e) => {
 });
 
 /* ==========================================
-     ENVIRONMENT VIDEO REVIEW QUEUE
+     EXAM REVIEW QUEUE (2 Dec 2026)
+     No YouTube environment video any more. Passed exams (75%+) wait here; open the screen
+     recording (screenshots + flagged moments), then Approve (certificate is issued) or Reject with a reason.
   ========================================== */
+let examReviewFilter = "pending";
 async function loadEnvironmentVideoReviewQueue() {
   const list = document.getElementById("environmentVideoQueueList");
   const message = document.getElementById("environmentVideoQueueMessage");
   if (!list) return;
-  list.innerHTML = '<div class="loading">Loading submitted videos…</div>';
+  list.innerHTML = '<div class="loading">Loading passed exams…</div>';
   try {
-    const result = await db.functions.invoke("list-environment-video-reviews", { body: {} });
-    if (result.error) throw result.error;
-    if (!result.data || !result.data.success)
-      throw new Error((result.data && result.data.error) || "Could not load submitted videos.");
-    const reviews = Array.isArray(result.data.reviews) ? result.data.reviews : [];
-    if (!reviews.length) {
-      list.innerHTML =
-        '<div class="empty"><h3>No environment videos submitted yet</h3><p>Student YouTube Unlisted links will appear here for review.</p></div>';
-      if (message) message.textContent = "Queue refreshed. No submitted links were found.";
+    const { data, error } = await db.rpc("admin_exam_review_queue", { p_status: examReviewFilter });
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    const filters =
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+      ["pending", "done", "all"]
+        .map(
+          (f) =>
+            '<button type="button" class="btn ' + (f === examReviewFilter ? "btn-primary" : "btn-secondary") +
+            '" data-exam-filter="' + f + '">' + ({ pending: "Waiting", done: "Reviewed", all: "All" })[f] + "</button>",
+        )
+        .join("") +
+      "</div>";
+    if (!rows.length) {
+      list.innerHTML = filters +
+        '<div class="empty"><h3>' + (examReviewFilter === "pending" ? "No passed exams waiting" : "Nothing here yet") +
+        '</h3><p>Exams scored 75%+ appear here for a quick review of the screen recording.</p></div>';
+      if (message) message.textContent = "Queue refreshed.";
       return;
     }
-    list.innerHTML = reviews
-      .map(function (review) {
-        const score = Number(review.score || 0);
-        const status = String(review.verification_status || "pending_review");
-        const isPending = status === "pending_review";
-        const statusLabel =
-          status === "eligible"
-            ? "Verified"
-            : isPending
-              ? "Pending review"
-              : "Reattempt required / not verified";
-        const statusStyle = isPending
-          ? "background:#fff7ed;color:#c2410c;"
-          : status === "eligible"
-            ? "background:#ecfdf3;color:#15803d;"
-            : "background:#fee2e2;color:#b91c1c;";
-        const reviewDate = review.submitted_at
-          ? new Date(review.submitted_at).toLocaleString()
-          : "Date unavailable";
-        const requestId = review.request_id == null ? "" : String(review.request_id);
-        let html =
-          '<article style="padding:18px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);">';
-        html +=
-          '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div style="min-width:220px;flex:1;">';
-        html +=
-          '<h3 style="margin:0 0 5px;">' +
-          escapeHtml(review.assessment_title || "Skill Assessment") +
-          " — Attempt #" +
-          escapeHtml(review.attempt_number || 1) +
-          "</h3>";
-        html +=
-          '<div style="color:var(--muted);font-size:13px;">Student: <strong>' +
-          escapeHtml(review.student_name || "Student") +
-          "</strong></div>";
-        html +=
-          '<div style="color:var(--muted);font-size:12px;margin-top:5px;">Score: <strong>' +
-          escapeHtml(score) +
-          "%</strong> · " +
-          escapeHtml(review.correct_answers || 0) +
-          "/" +
-          escapeHtml(review.total_questions || 0) +
-          " correct · Submitted " +
-          escapeHtml(reviewDate) +
-          "</div>";
-        html +=
-          '<div style="margin-top:9px;"><span style="display:inline-flex;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:850;' +
-          statusStyle +
-          '">' +
-          escapeHtml(statusLabel) +
-          "</span></div></div>";
-        html +=
-          '<a href="' +
-          escapeHtml(review.video_url || "#") +
-          '" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="white-space:nowrap;">Open submitted YouTube video ↗</a></div>';
-        if (isPending) {
-          html += '<div style="margin-top:14px;display:flex;gap:9px;flex-wrap:wrap;">';
-          html +=
-            '<button type="button" class="btn btn-primary" data-env-review-request="' +
-            escapeHtml(requestId) +
-            '" data-env-review-url="' +
-            escapeHtml(review.video_url || "") +
-            '" data-env-review-status="verified">' +
-            (score >= 75 ? "Approve & verify" : "Mark reviewed (score below 75%)") +
-            "</button>";
-          html +=
-            '<button type="button" class="btn btn-secondary" data-env-review-request="' +
-            escapeHtml(requestId) +
-            '" data-env-review-url="' +
-            escapeHtml(review.video_url || "") +
-            '" data-env-review-status="rejected">Reject video</button></div>';
-          if (score < 75)
-            html +=
-              '<p style="margin:10px 0 0;color:var(--muted);font-size:12px;">This score is below the 75% verification benchmark. Reviewing the video cannot grant verification; the student will see the relevant reattempt band.</p>';
-        }
-        html += "</article>";
-        return html;
-      })
-      .join("");
-    if (message)
-      message.textContent = reviews.length + " submitted video(s) loaded. Pending reviews are shown first.";
+    list.innerHTML = filters + rows.map(function (r) {
+      const when = r.submitted_at ? new Date(r.submitted_at).toLocaleString() : "";
+      const st = String(r.review_status || "pending");
+      const label = r.pending ? "Waiting for review" : st === "verified" ? "Approved" : "Rejected";
+      const color = r.pending ? "background:#fff7ed;color:#c2410c;" : st === "verified" ? "background:#ecfdf3;color:#15803d;" : "background:#fee2e2;color:#b91c1c;";
+      let h = '<article style="padding:18px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);" data-exam-row="' + escapeHtml(r.report_id) + '">';
+      h += '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div>';
+      h += '<h3 style="margin:0 0 5px;">' + escapeHtml(r.skill) + " · " + escapeHtml(r.score) + "%</h3>";
+      h += '<div style="color:var(--muted);font-size:13px;">' + escapeHtml(r.student_name) + " · " + escapeHtml(r.correct || 0) + "/" + escapeHtml(r.total_questions || 0) + " correct · " + escapeHtml(when) + "</div>";
+      h += '<div style="color:var(--muted);font-size:12.5px;margin-top:5px;">' + escapeHtml(r.snapshot_count || 0) + " screenshots · " +
+        '<b style="color:' + (r.integrity_events ? "#b91c1c" : "inherit") + '">' + escapeHtml(r.integrity_events || 0) + " integrity events</b></div>";
+      if (r.admin_notes) h += '<div style="font-size:12.5px;margin-top:5px;">Note: ' + escapeHtml(r.admin_notes) + "</div>";
+      h += '<div style="margin-top:8px;"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;' + color + '">' + label + "</span></div></div>";
+      h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">';
+      if (r.timeline_path) h += '<button type="button" class="btn btn-secondary" data-exam-view="' + escapeHtml(r.report_id) + '">View recording</button>';
+      if (r.pending) {
+        h += '<button type="button" class="btn btn-primary" data-exam-review="' + escapeHtml(r.report_id) + '" data-approve="1">Approve &amp; verify</button>';
+        h += '<button type="button" class="btn btn-secondary" data-exam-review="' + escapeHtml(r.report_id) + '" data-approve="0">Reject</button>';
+      }
+      h += '</div></div><div class="exam-ev" hidden style="margin-top:14px;"></div></article>';
+      return h;
+    }).join("");
+    list._rows = rows;
+    if (message) message.textContent = rows.length + " exam(s) loaded.";
   } catch (error) {
-    console.error("Environment video review queue error:", error);
-    list.innerHTML =
-      '<div class="empty"><h3>Could not load the video review queue</h3><p>Refresh the page or check the admin session and Edge Function logs.</p></div>';
-    if (message)
-      message.textContent = error && error.message ? error.message : "Could not load submitted videos.";
+    console.error("Exam review queue error:", error);
+    list.innerHTML = '<div class="empty"><h3>Could not load exam reviews</h3><p>' + escapeHtml(error.message || "Refresh the page.") + "</p></div>";
   }
 }
 
 async function reviewEnvironmentVideoFromQueue(button) {
-  const requestId = String(button.dataset.envReviewRequest || "").trim();
-  const recordingUrl = String(button.dataset.envReviewUrl || "").trim();
-  const status = String(button.dataset.envReviewStatus || "").trim();
-  if (!requestId || !recordingUrl) {
-    alert(
-      "This video is missing its assessment request link. Please check the session record before reviewing.",
-    );
-    return;
+  const id = Number(button.dataset.examReview);
+  const approve = button.dataset.approve === "1";
+  let note = null;
+  if (approve) {
+    if (!confirm("Approve this exam? The student's certificate is issued right away.")) return;
+  } else {
+    note = prompt("Why is this exam rejected? The student will see this reason.");
+    if (!note || !note.trim()) return;
   }
-  if (
-    !confirm(
-      status === "rejected"
-        ? "Reject this environment video? The student's assessment will remain unverified."
-        : "Confirm you reviewed this video? Verification is granted only when the score is at least 75%.",
-    )
-  )
-    return;
-  const originalText = button.textContent;
   button.disabled = true;
-  button.textContent = "Saving review…";
-  try {
-    const result = await db.functions.invoke("review-environment-video-link", {
-      body: { request_id: requestId, verification_status: status, recording_url: recordingUrl },
-    });
-    if (result.error) throw result.error;
-    if (!result.data || !result.data.success)
-      throw new Error((result.data && result.data.error) || "Could not save this review.");
-    const notice = result.data.message || "Review saved.";
-    await loadEnvironmentVideoReviewQueue();
-    await loadAdminStudents();
-    await loadRequests();
-    const queueMessage = document.getElementById("environmentVideoQueueMessage");
-    if (queueMessage) queueMessage.textContent = notice;
-  } catch (error) {
-    console.error("Environment video review action error:", error);
-    alert(error && error.message ? error.message : "Could not save this review.");
+  const { error } = await db.rpc("admin_review_exam", { p_report_id: id, p_approve: approve, p_note: note });
+  if (error) {
+    alert("Could not save: " + (error.message || error));
     button.disabled = false;
-    button.textContent = originalText;
+    return;
   }
+  const m = document.getElementById("environmentVideoQueueMessage");
+  if (m) m.textContent = approve ? "Approved. Certificate issued." : "Rejected. The student sees your reason.";
+  await loadEnvironmentVideoReviewQueue();
 }
 
-document
-  .getElementById("refreshEnvironmentVideoQueueBtn")
-  ?.addEventListener("click", loadEnvironmentVideoReviewQueue);
+document.getElementById("refreshEnvironmentVideoQueueBtn")?.addEventListener("click", loadEnvironmentVideoReviewQueue);
 document.getElementById("environmentVideoQueueList")?.addEventListener("click", function (event) {
-  const button = event.target.closest("[data-env-review-status]");
+  const list = event.currentTarget;
+  const f = event.target.closest("[data-exam-filter]");
+  if (f) { examReviewFilter = f.dataset.examFilter; loadEnvironmentVideoReviewQueue(); return; }
+  const v = event.target.closest("[data-exam-view]");
+  if (v) {
+    const art = v.closest("article");
+    const box = art && art.querySelector(".exam-ev");
+    const row = (list._rows || []).find((r) => String(r.report_id) === v.dataset.examView);
+    if (box && row && window.AldovraEvidence) {
+      box.hidden = !box.hidden;
+      if (!box.hidden && !box.dataset.done) { box.dataset.done = "1"; window.AldovraEvidence.render(box, row, db); }
+    }
+    return;
+  }
+  const button = event.target.closest("[data-exam-review]");
   if (button) reviewEnvironmentVideoFromQueue(button);
 });
 
@@ -2593,7 +2538,7 @@ document.getElementById("logoutBtn").addEventListener("click", async function ()
 </script>
 
 <script src="/assets/aldovra-evidence-viewer.js?v=20261112"></script>
-<script src="/assets/aldovra-channel-posts.js?v=20261124"></script>
-<script src="/assets/aldovra-admin.js?v=20261124b"></script>
+<script src="/assets/aldovra-channel-posts.js?v=20261202"></script>
+<script src="/assets/aldovra-admin.js?v=20261202"></script>
 </body>
 </html>

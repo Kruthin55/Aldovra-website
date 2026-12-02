@@ -137,14 +137,14 @@
     var ev = pf.integrity_events;
     var howItems = [
       ["Proctored test", (testLine ? testLine + ", " : "") + "easy, medium and hard questions. 75% needed to pass."],
-      ["Monitored throughout", pf.proctored === false ? "Exam monitoring was not available for this attempt." : "Camera, screen and microphone were recorded during the exam."],
-      ["Environment reviewed", pf.environment_reviewed === false ? "Awaiting review." : "A video of the exam setup was reviewed and approved by the Aldovra team."],
+      ["Monitored throughout", pf.proctored === false ? "Exam monitoring was not available for this attempt." : "The screen was recorded during the exam."],
+      ["Recording reviewed", pf.environment_reviewed === false ? "Awaiting review." : "The exam recording was reviewed and approved by the Aldovra team."],
       ["Integrity check", ev == null ? "Reviewed by the Aldovra team." : ev === 0 ? "No integrity issues recorded." : ev + " minor event" + (ev === 1 ? "" : "s") + " (like a window switch) recorded and reviewed before approval."]
     ];
     var how = valid
       ? '<section class="ct-how reveal"><h2>How this was verified</h2><div class="ct-how-grid">' +
           howItems.map(function (h) { return '<div><span class="ic">' + I.check + "</span><b>" + esc(h[0]) + "</b><p>" + esc(h[1]) + "</p></div>"; }).join("") +
-        '</div><p class="ct-how-note">Recordings and the setup video stay private with Aldovra and are never shown publicly. A certificate reflects one assessment on the date shown; use it alongside your own interview.</p></section>'
+        '</div><p class="ct-how-note">Exam recordings stay private with Aldovra and are never shown publicly. A certificate reflects one assessment on the date shown; use it alongside your own interview.</p></section>'
       : "";
 
     app.innerHTML =

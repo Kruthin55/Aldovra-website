@@ -168,26 +168,25 @@
       video: pct >= 75
         ? ["Almost verified", "You passed — <em>one step left.</em>", "Submit your exam environment video link to complete verification."]
         : ["Score ready", pct >= 65 ? "So close — <em>keep going.</em>" : "Good start — <em>let's level up.</em>", "Submit your environment video link to complete this attempt's record."],
-      review: ["Under review", "Your video is <em>being reviewed.</em>", "Aldovra is checking your environment video. Your status updates here once the review is done."],
-      verified: ["Verified", "Skill <em>verified.</em>", "Your score and environment video are approved. This skill now shows as verified on your profile and certificate."],
-      rejected: ["Video not approved", "Please <em>re-upload</em> your video.", "Your previous environment video was not approved. Record a new one and submit a different Unlisted link."],
+      review: ["Under review", "You passed. <em>We're reviewing it.</em>", "Our team checks your exam recording, usually within 48 hours. Your certificate appears as soon as it is approved. Nothing else to do."],
+      verified: ["Verified", "Skill <em>verified.</em>", "Your exam was reviewed and approved. This skill now shows as verified on your profile and certificate."],
+      rejected: ["Not approved", "Exam <em>not approved.</em>", (m.message || "Our review found a problem with this attempt.") + " You can take a new attempt after 24 hours."],
       unverified: ["Not verified", "Verification <em>not approved.</em>", m.message || "Please review the feedback or contact Aldovra support."],
       reattempt: ["Reattempt needed", pct >= 65 ? "Almost there — <em>65%+.</em>" : "Good start — <em>let's level up.</em>", "75% is needed for verification. Practise your weaker topics and try again."]
     }[state];
 
     var stepIndex = state === "evaluating" ? 2 : state === "review" ? 4 : 3;
-    var steps = ["Exam submitted", "Score ready", "Environment video", "Verified"];
+    var steps = ["Exam submitted", "Score ready", "Our review", "Verified"];
     var track = '<ol class="rr-track">' + steps.map(function (s, i) {
       var n = i + 1, cls = state === "verified" || n < stepIndex ? "done" : n === stepIndex ? "now" : "";
       return '<li class="' + cls + '">' + esc(s) + "</li>";
     }).join("") + "</ol>";
 
     var nextHtml = "";
-    if (state === "video" || state === "rejected") {
-      nextHtml = '<section class="rr-card rr-next"><h3>' + (state === "rejected" ? "Upload a new environment video" : "Submit your environment video") + '</h3><p>Your phone recording of the exam room, uploaded to YouTube as Unlisted.</p>' + track + '<div data-rr-video style="margin-top:14px"></div></section>';
+    if (state === "rejected") {
+      nextHtml = '<section class="rr-card rr-next"><h3>What you can do</h3><p>Take a new attempt after 24 hours. Share your entire screen, stay in fullscreen and keep to the exam tab.</p>' + track + "</section>";
     } else if (state === "review") {
-      nextHtml = '<section class="rr-card rr-next"><h3>What happens next</h3><p>Reviews usually finish within 24–48 hours. Keep the video Unlisted (not Private) until then.</p>' + track +
-        (m.videoUrl ? '<div class="rr-actions" style="margin-top:14px"><a class="rr-btn" href="' + esc(m.videoUrl) + '" target="_blank" rel="noopener">▶ Open submitted video</a></div>' : "") + "</section>";
+      nextHtml = '<section class="rr-card rr-next"><h3>What happens next</h3><p>Reviews usually finish within 24 to 48 hours. You will get a notification on your dashboard.</p>' + track + "</section>";
     } else if (state === "verified") {
       nextHtml = '<section class="rr-card rr-next"><h3>Make it count</h3><p>Verified skills earn Arena points, show on your public profile and certificate, and count towards the free resume we prepare once you have 2 verified skills.</p>' + track +
         '<div class="rr-actions" style="margin-top:14px"><a class="rr-btn" href="#jobs" data-rr-close>Explore fresher jobs →</a><a class="rr-btn" href="#leaderboard" data-rr-close>See your Arena rank</a></div></section>';
