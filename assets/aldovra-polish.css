@@ -228,3 +228,16 @@ body.dark #profileDetailsModal .profile-hero::before,[data-theme="dark"] #profil
 body.dark #profileDetailsModal .profile-modal-head,[data-theme="dark"] #profileDetailsModal .profile-modal-head{background:#111412 !important;border-bottom-color:#2a2e2b !important}
 .ald-share-lvl{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#e3efe5;color:#0f3d22;font:600 11px/1.6 "Inter Tight",system-ui,sans-serif;letter-spacing:.02em;vertical-align:2px}
 body.dark .ald-share-lvl,[data-theme="dark"] .ald-share-lvl{background:rgba(124,196,149,.14);color:#cfe9d7}
+
+/* 2 Dec 2026: profile modal Cancel looked like a raw browser button and sat higher than Save */
+#profileDetailsModal .profile-modal-actions{align-items:center}
+#profileDetailsModal .profile-modal-actions button{
+  margin:0;min-height:46px;padding:12px 22px;border-radius:999px;
+  font:700 15px/1 "Inter Tight",system-ui,sans-serif;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+#profileDetailsModal #cancelProfileEditBtn{background:#fff;color:#0d0d12;border:1px solid #d8d4c8;box-shadow:none}
+#profileDetailsModal #cancelProfileEditBtn:hover{border-color:#14532d;color:#14532d}
+#profileDetailsModal #saveProfileBtn{background:#14532d;color:#fff;border:1px solid #14532d}
+#profileDetailsModal #saveProfileBtn:hover{background:#0f3d22}
+body.dark #profileDetailsModal #cancelProfileEditBtn,[data-theme="dark"] #profileDetailsModal #cancelProfileEditBtn{background:#1c2021;color:#f1f1ee;border-color:#2a2f2c}
