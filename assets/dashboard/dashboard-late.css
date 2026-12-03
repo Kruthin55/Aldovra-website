@@ -2709,3 +2709,7 @@ img, video, canvas, svg{
 /* 13 Nov 2026: "What do I get?" link next to pay buttons */
 .ald-fee-why{display:inline-block;margin:6px 0 0 4px;font-size:12.5px;font-weight:600;color:#14532d;text-decoration:underline;text-underline-offset:3px}
 html[data-theme="dark"] .ald-fee-why,body.dark .ald-fee-why{color:#7cc495}
+.ald-pay-terms{display:block;width:100%;flex-basis:100%;margin:6px 0 0 2px;font-size:12px;line-height:1.45;color:#6b6b75}
+.ald-pay-terms a{color:#14532d}
+html[data-theme="dark"] .ald-pay-terms,body.dark .ald-pay-terms{color:#a9b0ab}
+html[data-theme="dark"] .ald-pay-terms a,body.dark .ald-pay-terms a{color:#7cc495}

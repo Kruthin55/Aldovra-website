@@ -92,8 +92,12 @@ window.ALDOVRA_PAY_PROVIDER = "razorpay";
 })();
 const ALDOVRA_PAY_CONSENT_VERSION = "2026-11-13";
 const ALDOVRA_PAY_CONSENT_VERSION_RZP = "2026-11-13-rzp";
+/* 3 Dec 2026 (founder): Razorpay opens straight away, no "Before you pay" screen. Consent is the
+   short terms line under every Pay button (.ald-pay-terms) and the bundle card; recorded as this version. */
+const ALDOVRA_PAY_CONSENT_VERSION_INLINE = "2026-12-03-inline";
 function aldovraPayNotice(opts) {
   opts = opts || {};
+  if (window.ALDOVRA_PAY_PROVIDER !== "payu") return Promise.resolve(ALDOVRA_PAY_CONSENT_VERSION_INLINE);
   return new Promise(function (resolve) {
     if (!document.getElementById("aldPayNoticeCss")) {
       const st = document.createElement("style");
@@ -128,7 +132,7 @@ function aldovraPayNotice(opts) {
       (opts.count > 1 ? " for " + Number(opts.count) + " skill tests</b>" : " for one skill test</b>") +
       (opts.count > 1 ? "One proctored test attempt in each" : "One proctored test attempt") +
       (opts.skill ? (opts.count > 1 ? ": " : " in ") + String(opts.skill).replace(/[<>&"]/g, "") : "") +
-      " and its review by Aldovra. If you score 75% or more and your video is approved, you get a verified certificate." +
+      " and its review by Aldovra. If you score 75% or more and our review approves your exam, you get a verified certificate." +
       "<small>The fee does not guarantee a pass, a job, an interview or recruiter contact. Jobs on Aldovra are free for everyone.</small></div><ul>" +
       (rzp
         ? "<li><span>You will pay on Razorpay's secure checkout (UPI, card or net banking).</span></li>" +

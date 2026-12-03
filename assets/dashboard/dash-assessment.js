@@ -1148,6 +1148,7 @@ title="Fee is based on your latest exam score">
 Pay ₹${esc(unlockFee)} to unlock →
 </button>
 <a class="ald-fee-why" href="/assessment-pricing.html#free-vs-paid" target="_blank" rel="noopener">What do I get?</a>
+<small class="ald-pay-terms">Tapping Pay opens Razorpay. By paying you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/refund.html" target="_blank" rel="noopener">Refund policy</a>. The fee is for the test and its review, never a job.</small>
 </div>`;
           })()
         : status === "approved"
@@ -1204,6 +1205,7 @@ ${
 
     </button>
     <a class="ald-fee-why" href="/assessment-pricing.html#free-vs-paid" target="_blank" rel="noopener">What do I get?</a>
+<small class="ald-pay-terms">Tapping Pay opens Razorpay. By paying you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/refund.html" target="_blank" rel="noopener">Refund policy</a>. The fee is for the test and its review, never a job.</small>
     `
         : `
     <button
@@ -1255,6 +1257,7 @@ ${
       Pay ₹${esc(reattemptFee)} &amp; reattempt →
     </button>
     <a class="ald-fee-why" href="/assessment-pricing.html#free-vs-paid" target="_blank" rel="noopener">What do I get?</a>
+<small class="ald-pay-terms">Tapping Pay opens Razorpay. By paying you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/refund.html" target="_blank" rel="noopener">Refund policy</a>. The fee is for the test and its review, never a job.</small>
   `
       : ""
   }

@@ -116,7 +116,8 @@
         '<div><span class="aldmo-bk">Resume bundle</span><h3>Verify all ' + n + " skills from your resume</h3>" +
         "<p>" + esc(names.slice(0, 6).join(", ")) + (names.length > 6 ? " and more" : "") + ". One payment unlocks every test; take them whenever you are ready.</p></div>" +
         '<div class="aldmo-bp"><s>₹' + full + "</s><b>₹" + price + "</b><small>You save ₹" + (full - price) + "</small>" +
-        '<button type="button" class="aldmo-btn" data-ald-bundle>Unlock all ' + n + " for ₹" + price + "</button></div>";
+        '<button type="button" class="aldmo-btn" data-ald-bundle>Unlock all ' + n + " for ₹" + price + "</button>" +
+        '<small class="ald-pay-terms">Opens Razorpay. By paying you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/refund.html" target="_blank" rel="noopener">Refund policy</a>. Never a fee for jobs.</small></div>';
       if (!old) hero.parentNode.insertBefore(el, hero.nextSibling);
       var btn = el.querySelector("[data-ald-bundle]");
       btn.onclick = function () {

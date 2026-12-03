@@ -127,7 +127,7 @@ Deno.serve(async (req: Request) => {
   // The student must tick "I agree" in the dashboard's "Before you pay" dialog (13 Nov 2026).
   // We store which terms version they accepted and when, as a record for disputes.
   // "2026-11-13" = PayU wording (receiver shown as the proprietor), "2026-11-13-rzp" = Razorpay wording.
-  const CONSENT_VERSIONS = ["2026-11-13", "2026-11-13-rzp"];
+  const CONSENT_VERSIONS = ["2026-11-13", "2026-11-13-rzp", "2026-12-03-inline"]; // inline = terms line under the Pay button, Razorpay opens directly (3 Dec 2026)
   if (!CONSENT_VERSIONS.includes(String(body?.consent_version))) {
     return json({ error: "Please refresh the page and confirm the payment terms before paying.", code: "CONSENT_REQUIRED" }, 400);
   }
