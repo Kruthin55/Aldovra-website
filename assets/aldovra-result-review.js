@@ -87,6 +87,7 @@
   ".rr-int b{font-variant-numeric:tabular-nums}.rr-int .warn b{color:#b91c1c}" +
   ".rr-ok{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:rgba(22,163,74,.08);color:#15803d;font-weight:600;font-size:14px}" +
   ".rr-actions{display:flex;flex-wrap:wrap;gap:10px}" +
+  ".rr-stand h3{margin:0 0 8px}.rr-stand-l{margin:0 0 10px;line-height:1.55;color:var(--rr-muted)}.rr-stand-l b{color:var(--rr-ink)}.rr-stand .rr-btn{border-color:#14532d;color:#14532d}" +
   ".rr-btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--rr-line);background:transparent;color:var(--rr-ink);font:600 14px/1 'Inter Tight',Inter,sans-serif;text-decoration:none;cursor:pointer}" +
   ".rr-btn:hover{border-color:#14532d;color:#14532d}" +
   ".rr-foot{font:500 11.5px/1.5 'JetBrains Mono',monospace;color:var(--rr-muted)}" +
@@ -228,6 +229,7 @@
             "<div><b>#" + esc(m.attemptNumber) + "</b><span>Attempt</span></div>" +
           "</section>" +
           nextHtml +
+          (m.reportId && o.db && !m.evaluating ? '<section class="rr-card rr-stand" data-rr-stand hidden></section>' : "") +
           '<div class="rr-grid">' +
             '<section class="rr-card"><h3>Topic breakdown</h3><p>Weakest topics first.</p>' + catHtml + "</section>" +
             '<section class="rr-card"><h3>Exam integrity</h3><p>Activity recorded by monitoring during your exam.</p><div class="rr-int" data-rr-integrity><div><span>Loading…</span></div></div></section>' +
@@ -243,6 +245,10 @@
 
     var vm = root.querySelector("[data-rr-video]");
     if (vm && o.db && m.sessionId) mountVideoLink(vm, { db: o.db, sessionId: m.sessionId, onDone: function (d) { if (o.onSubmitted) setTimeout(function () { o.onSubmitted(d); }, 1400); } });
+
+    // 3 Dec 2026: "Where you stand" (real takers / percentile) + live jobs that ask for this skill.
+    var standEl = root.querySelector("[data-rr-stand]");
+    if (standEl) paintStanding(standEl, m, o, state, close);
 
     // integrity summary
     var ib = root.querySelector("[data-rr-integrity]");
@@ -280,6 +286,47 @@
       }
     });
     return root;
+  }
+
+  function paintStanding(el, m, o, state, close) {
+    o.db.rpc("skill_standing", { p_report_id: Number(m.reportId) }).then(function (r) {
+      var d = r && !r.error ? r.data : null;
+      if (!d || !d.skill) return;
+      var skill = String(d.skill), takers = Number(d.takers) || 0;
+      var standLine = d.beat_pct != null
+        ? "You scored higher than <b>" + esc(d.beat_pct) + "%</b> of the " + esc(takers) + " freshers who have taken the Aldovra " + esc(skill) + " test."
+        : "You are one of the first <b>" + esc(takers) + "</b> fresher" + (takers === 1 ? "" : "s") + " to take the Aldovra " + esc(skill) + " test. Your rank among them shows here once 10 students have taken it.";
+      var bestLine = Number(d.best) > Number(d.score) ? " Your best so far: <b>" + esc(d.best) + "%</b>." : "";
+      var demand = global.AldDemand && global.AldDemand.get ? global.AldDemand.get([skill]) : Promise.resolve({});
+      demand.then(function (dm) {
+        var n = Number(dm && dm[skill]) || 0;
+        var verified = state === "verified";
+        var jobsLine = n >= 1
+          ? "<b>" + esc(n) + "</b> live fresher job" + (n === 1 ? "" : "s") + " on Aldovra mention " + esc(skill) + " right now." +
+            (verified ? " Your certificate proves you have it." : Number(d.score) >= 75 ? " Once our review approves your exam, you are verified for them." : " Reach 75% to be verified for them.")
+          : "New jobs that ask for " + esc(skill) + " arrive every day.";
+        el.innerHTML = '<h3>Where you stand</h3><p class="rr-stand-l">' + standLine + bestLine + "</p>" +
+          '<p class="rr-stand-l">' + jobsLine + "</p>" +
+          (n >= 1 ? '<div class="rr-actions"><button type="button" class="rr-btn" data-rr-jobs>' + (verified ? "See jobs you are verified for" : "See " + esc(n) + " " + esc(skill) + " jobs") + "</button></div>" : "");
+        el.hidden = false;
+        var b = el.querySelector("[data-rr-jobs]");
+        if (b) b.addEventListener("click", function () {
+          close();
+          var nav = document.querySelector(".sidebar [data-ald-jobs-nav]");
+          if (nav) nav.click();
+          setTimeout(function () {
+            if (verified) {
+              var vt = document.querySelector('[data-ald-job-tab="verified"]');
+              if (vt && !vt.disabled) { vt.click(); return; }
+            }
+            var all = document.querySelector('[data-ald-job-tab="all"]');
+            if (all) all.click();
+            var q = document.getElementById("aldJobSearch");
+            if (q) { q.value = skill; q.dispatchEvent(new Event("input", { bubbles: true })); }
+          }, 350);
+        });
+      });
+    }, function () {});
   }
 
   global.AldovraVideoLink = { mount: mountVideoLink };

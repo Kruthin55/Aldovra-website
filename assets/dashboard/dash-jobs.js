@@ -120,8 +120,8 @@ const ring=showScore?'<div class="ajc-match" title="'+esc(mt.inferredOnly?"Estim
 return '<article class="ald-job-card ajc" style="--h:'+hue+';--i:'+Math.min(ix,14)+'">'
 +'<div class="ald-job-top ajc-top">'+logoHtml(co,ini)+'<div class="ajc-head"><div class="ald-job-company">'+esc(co)+(isNewJob(j)?'<span class="ald-job-new">New</span>':'')+'</div><h3 class="ald-job-title">'+esc(j.title)+'</h3></div>'+ring+'</div>'
 +'<div class="ald-job-meta ajc-meta">'+(j.location?chip(IC.pin,j.location):"")+(j.work_mode?chip(IC.mode,j.work_mode):"")+(j.employment_type?chip(IC.type,j.employment_type):"")+(()=>{const lv=(j.experience_level&&norm(j.experience_level)!=="fresher")?prettyLevel(j.experience_level):el.level;return lv&&norm(lv)!==norm(j.employment_type||"")?chip(IC.cap,lv):"";})()+(j.salary_text?chip(IC.money,j.salary_text):"")+(locationPriorityLabel(j)?'<span class="ald-job-chip ajc-chip ajc-prio">'+esc(locationPriorityLabel(j))+'</span>':"")+'</div>'
-+proofHtml(j)+(skillsHtml?'<div class="ajc-skills">'+skillsHtml+'</div>':"")+boostHtml(j,mt,rm)
-+(vs.length?'<div class="ald-vj-job-reason"><strong>Why this is a verified match</strong><span>Your passed assessment covers: '+esc(vs.join(", "))+'. Review the remaining job requirements before applying.</span></div>':"")
++proofHtml(j)+(()=>{if(tab==="verified")return "";const v=verifiedSkillNamesForJob(j);return v.length?'<div class="ajc-verified" title="You hold an Aldovra certificate for this skill">✓ You are verified in '+esc(v.slice(0,2).join(", "))+'</div>':"";})()+(skillsHtml?'<div class="ajc-skills">'+skillsHtml+'</div>':"")+boostHtml(j,mt,rm)
++(vs.length?'<div class="ald-vj-job-reason"><strong>Why this is a verified match</strong><span>Your Aldovra certificate covers: '+esc(vs.join(", "))+'. Review the remaining job requirements before applying.</span></div>':"")
 +'<details class="ajc-more"><summary><span>Details &amp; eligibility</span><i aria-hidden="true"></i></summary><div class="ajc-more-body">'
 +(desc?'<p class="ald-job-description">'+esc(desc.slice(0,420))+(desc.length>420?"…":"")+'</p>':"")
 +(rm.requirements.length?'<div class="ald-job-skills"><b>Your profile:</b> '+(rm.matched.length?rm.matched.map(esc).join(", "):"No direct match in saved skills yet")+'</div>':"")
@@ -173,15 +173,14 @@ async function load(forceReload=false){
         db.from("student_skills").select("skill_id,status,skills(name)").eq("user_id",user.id),
         db.from("career_preferences").select("target_roles,preferred_locations,preferred_work_modes,employment_types,experience_level").eq("user_id",user.id).maybeSingle(),
         db.from("job_application_tracker").select("id,user_id,opportunity_id,job_title,company_name,application_url,status,applied_at,created_at").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(500),
-        db.from("assessment_attempts").select("skill_name,passed,percentage,submitted_at,assessment_id,assessments(title,skill_id,skills(name))").eq("user_id",user.id).eq("passed",true).order("submitted_at",{ascending:false}).limit(100),
+        db.from("skill_certificates").select("skill_id,skills(name)").eq("user_id",user.id).is("revoked_at",null).limit(100),/* 3 Dec 2026: "verified" = a certificate (75%+ and our review), same as everywhere else */
         db.from("student_resumes").select("parsed_data,status,uploaded_at").eq("user_id",user.id).order("uploaded_at",{ascending:false}).limit(1)
       ]);
       (sr.data||[]).forEach(s=>{skills.add(String(s.skill_id));if(s.skills?.name)skillNames.add(norm(s.skills.name));});
       if(ar.error)console.warn("Verified assessment evidence could not be loaded",ar.error);
       (ar.data||[]).forEach(a=>{
-        const assessment=Array.isArray(a.assessments)?a.assessments[0]:(a.assessments||{});
-        const relatedSkill=Array.isArray(assessment.skills)?assessment.skills[0]:(assessment.skills||{});
-        const rawName=relatedSkill.name||assessment.title||a.skill_name||"";
+        const relatedSkill=Array.isArray(a.skills)?a.skills[0]:(a.skills||{});
+        const rawName=relatedSkill.name||"";
         const skillName=String(rawName).replace(/\s+(?:Fundamentals\s+)?Assessment$/i,"").trim();
         if(skillName&&!/^aldovra skill assessment$/i.test(skillName))verifiedExamSkills.add(norm(skillName));
       });

@@ -1978,6 +1978,7 @@ async function openResultModal(request) {
         attemptNumber,
         attemptId: report.attempt_id || matchingAttempt?.id || "",
         sessionId: report.session_id,
+        reportId: report.id,
         categories: categoryScores,
         message: resultMessage,
         evaluating,

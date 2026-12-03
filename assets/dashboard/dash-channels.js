@@ -1,6 +1,6 @@
 /* Channel join popup + Aldovra roadmap card (24 Nov 2026).
    Founder's plan: get every student into the WhatsApp / Telegram channels for daily jobs and tips, and explain the
-   two phases honestly: Q1 2027 is the verification window (pool of 500–1,000 verified freshers); from Q2 2027 verified profiles
+   value of verifying honestly (3 Dec 2026: the Q1/Q2 2027 timeline was removed at the founder's request); verified profiles
    go to recruiters who join Aldovra. No promise of interviews or jobs.
    WhatsApp channels never reveal followers, so clicks are logged in channel_join_clicks (admin → Channels). */
 (function () {
@@ -66,7 +66,7 @@
         "<ul>" +
           "<li>Fresher jobs every morning from company career sites, checked daily</li>" +
           "<li>Walk-in drives and hiring updates as soon as we find them</li>" +
-          "<li>Short tips to clear your skill test, and first news when verified profiles open to recruiters in Q2 2027</li>" +
+          "<li>Short tips to clear your skill test and get verified</li>" +
         "</ul>" +
         '<div class="aldch-btns">' +
           '<div class="aldch-row">' +
@@ -109,11 +109,11 @@
     ["Your resume says it. A verified badge proves it.", "One 20-minute test, first one free."],
     ["Recruiters skim 100 resumes that all say “Python, SQL, Excel”.", "A proof link is what makes yours different."],
     ["5 minutes on your phone tells you how ready you are.", "Try today’s quick skill check."],
-    ["{jobs} live fresher jobs right now.", "Verified students will be the first ones recruiters who join Aldovra see from Q2 2027."],
+    ["{jobs} live fresher jobs right now.", "Verify a skill and see the ones you are verified for."],
     ["No phone video. No YouTube upload.", "Just your laptop (camera, mic, screen) and 20 minutes."],
     ["Missed 75%? You get new questions next time.", "Every attempt shows you exactly what to practise."],
     ["First test free. After that, one masala dosa (₹49).", "We never charge for a job."],
-    ["Q1 2027 is the verification window.", "The verified pool goes to recruiters who join Aldovra from April."],
+    ["ChatGPT can teach you SQL.", "Only a proctored test can prove you know it."],
     ["Small step today: one skill.", "Pass it, add the certificate to LinkedIn, done."],
     ["The best time to verify was yesterday.", "The second best is tonight after dinner."],
     ["Your college does not decide your skills. Your score does.", "Prove one skill this week."],
@@ -240,13 +240,15 @@
     el.className = "aldrd";
     el.setAttribute("aria-labelledby", "aldRoadTitle");
     el.innerHTML =
-      '<div class="aldrd-head"><div class="aldrd-kicker">The Aldovra plan</div>' +
-        '<h3 id="aldRoadTitle">A bridge between <em>verified freshers</em> and recruiters</h3></div>' +
+      '<div class="aldrd-head"><div class="aldrd-kicker">Why verify</div>' +
+        '<h3 id="aldRoadTitle">ChatGPT can teach you. <em>Only a proctored test</em> can prove you.</h3></div>' +
       '<ol class="aldrd-phases">' +
-        '<li class="now"><span class="aldrd-tag">Now to Q1 2027 · verification window</span><b>Prove your skills</b>' +
-          "<p>We are building a pool of 500 to 1,000 verified freshers while we bring startups and companies onto Aldovra. Meanwhile, apply free to fresher jobs from company career sites, checked every day.</p></li>" +
-        '<li><span class="aldrd-tag">Q2 2027 · from April</span><b>Verified profiles go to recruiters</b>' +
-          "<p>Recruiters who join Aldovra search the verified pool by role and city. Verified students are the ones they see; then you prove yourself in their interviews.</p></li>" +
+        '<li class="now"><span class="aldrd-tag">Proof</span><b>A certificate anyone can check</b>' +
+          "<p>Recorded on camera, mic and screen, reviewed by a person. HR scans the QR or opens the link and sees your real score.</p></li>" +
+        '<li><span class="aldrd-tag">Where you stand</span><b>Your score next to real freshers</b>' +
+          "<p>Every result shows how you did against students who took the same test.</p></li>" +
+        '<li><span class="aldrd-tag">Jobs</span><b>Jobs you are verified for</b>' +
+          "<p>See the live fresher jobs that ask for your skill. Pass, and matching job cards carry your verified badge. Recruiters who join Aldovra search the verified pool.</p></li>" +
       "</ol>" +
       '<p class="aldrd-honest">Honest promise: we never sell jobs or promise interviews. Your first test is free; after that each test is ₹49 (about one masala dosa) and pays only for the proctored test and its review.</p>' +
       '<div class="aldrd-act"><button type="button" class="aldrd-main" data-rd="test">Start my verification</button>' +

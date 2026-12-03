@@ -2713,3 +2713,6 @@ html[data-theme="dark"] .ald-fee-why,body.dark .ald-fee-why{color:#7cc495}
 .ald-pay-terms a{color:#14532d}
 html[data-theme="dark"] .ald-pay-terms,body.dark .ald-pay-terms{color:#a9b0ab}
 html[data-theme="dark"] .ald-pay-terms a,body.dark .ald-pay-terms a{color:#7cc495}
+/* 3 Dec 2026: job card badge when the student holds a certificate for a skill the job asks for */
+.ajc-verified{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;padding:5px 10px;border-radius:999px;background:#e3efe5;color:#14532d;font:700 12.5px/1.2 "Inter Tight",system-ui,sans-serif}
+html[data-theme="dark"] .ajc-verified,body.dark .ajc-verified{background:#1c2b21;color:#7cc495}
