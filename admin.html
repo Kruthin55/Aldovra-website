@@ -1839,6 +1839,7 @@ async function loadEnvironmentVideoReviewQueue() {
       h += '<div style="color:var(--muted);font-size:12.5px;margin-top:5px;">' + escapeHtml(r.snapshot_count || 0) + " screenshots · " +
         '<b style="color:' + (r.integrity_events ? "#b91c1c" : "inherit") + '">' + escapeHtml(r.integrity_events || 0) + " integrity events</b></div>";
       if (r.admin_notes) h += '<div style="font-size:12.5px;margin-top:5px;">Note: ' + escapeHtml(r.admin_notes) + "</div>";
+      if (r.certificate) h += '<div style="font-size:12.5px;margin-top:5px;">Certificate: <a href="/cert/?' + encodeURIComponent(r.certificate) + '" target="_blank" rel="noopener">' + escapeHtml(r.certificate) + "</a></div>";
       h += '<div style="margin-top:8px;"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;' + color + '">' + label + "</span></div></div>";
       h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">';
       if (r.timeline_path) h += '<button type="button" class="btn btn-secondary" data-exam-view="' + escapeHtml(r.report_id) + '">View recording</button>';
@@ -1868,14 +1869,18 @@ async function reviewEnvironmentVideoFromQueue(button) {
     if (!note || !note.trim()) return;
   }
   button.disabled = true;
-  const { error } = await db.rpc("admin_review_exam", { p_report_id: id, p_approve: approve, p_note: note });
+  const { data: res, error } = await db.rpc("admin_review_exam", { p_report_id: id, p_approve: approve, p_note: note });
   if (error) {
     alert("Could not save: " + (error.message || error));
     button.disabled = false;
     return;
   }
   const m = document.getElementById("environmentVideoQueueMessage");
-  if (m) m.textContent = approve ? "Approved. Certificate issued." : "Rejected. The student sees your reason.";
+  const code = res && res.certificate;
+  if (m) m.textContent = approve
+    ? (code ? "Approved. Certificate " + code + " issued and the student was notified." : "Approved and the student was notified. No certificate: this test has no skill linked.")
+    : "Rejected. The student sees your reason.";
+  examReviewFilter = "done";
   await loadEnvironmentVideoReviewQueue();
 }
 
