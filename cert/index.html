@@ -99,7 +99,7 @@
           '<div class="skill">' + esc(c.skill) + "</div>" +
           '<div class="what" style="margin-top:14px">in a proctored Aldovra assessment' +
             (hasScore ? ", scoring <b>" + esc(C.score(c.score)) + "</b>" + (C.level(c.score) ? " (" + esc(C.level(c.score)) + " level)" : "") : "") +
-            ", with the exam environment reviewed by the Aldovra team.</div>" +
+            ", with the exam recording reviewed by the Aldovra team.</div>" +
           '<div class="ft">' +
             '<div class="sig"><div class="line"></div><b>Aldovra Verification Team</b><span>Issued ' + esc(issued) + "</span></div>" +
             '<div class="qrbox"><span>Scan or visit<br>aldovra.com/cert<br>to check this credential</span><div class="q" id="ctQr"></div></div>' +
@@ -153,7 +153,7 @@
         '<aside class="ct-actions reveal">' + facts + actions + "</aside></div>" + how +
       "</div>" +
       C.ctaBand("cert") +
-      '<footer class="cr-foot"><span>Aldovra certificates are issued only after a proctored assessment (75%+) and a human review of the exam environment.</span>' +
+      '<footer class="cr-foot"><span>Aldovra certificates are issued only after a proctored assessment (75%+) and a human review of the exam recording.</span>' +
         '<a href="/signup.html">Get your skills verified →</a></footer>';
 
     C.qr(document.getElementById("ctQr"), url);
