@@ -72,7 +72,6 @@
   <url><loc>https://aldovra.com/jobs/company/capgemini/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/jobs/company/labcorp/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/jobs/company/deutsche-bank/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/citi/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/jobs/company/caterpillar/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/jobs/company/ge-vernova/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/jobs/company/amazon/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
@@ -80,6 +79,7 @@
   <url><loc>https://aldovra.com/jobs/company/micron/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/jobs/company/pwc/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/jobs/company/nielseniq/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/citi/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/jobs/company/3m/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/jobs/company/kone/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/jobs/company/ahead/</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
@@ -110,6 +110,7 @@
   <url><loc>https://aldovra.com/job/sales-trainee-sid-s-farm-pune-43f6d953/</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/associate-operations-s-p-global-delhi-ncr-4eede5a8/</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/analyst-tax-national-tax-indirect-tax-core-new-delhi-ey-delhi-ncr-0caab6bf/</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://aldovra.com/job/physical-design-engineer-trainee-siliconus-technologies-private-limited-bengalur-3d37d9c5/</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/swe-intern-sp-ae859756/</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/associate-business-advisor-capgemini-delhi-ncr-e034059b/</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/junior-telecaller-fresher-wfh-universal-adventures-d0971949/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
@@ -131,7 +132,6 @@
   <url><loc>https://aldovra.com/job/associate-software-engineer-orange-delhi-ncr-0ae2ffd9/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/junior-mern-stack-developer-trichy-sisco-jobs-b315b81c/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/junior-engineer-component-engineering-flex-chennai-0dd138ee/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://aldovra.com/job/testing-analyst-citi-pune-83509b6e/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/intern-software-development-associate-labcorp-mumbai-c737fc86/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/analyst-forensics-national-asu-forensics-investigations-compliance-mumbai-ey-mum-4498d669/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/campus-ambassador-internship-unstop-remote-6018f994/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
@@ -144,7 +144,6 @@
   <url><loc>https://aldovra.com/job/site-initiation-kit-inventory-coordinator-trainee-labcorp-bengaluru-9f9ccad9/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/intern-workfront-associate-labcorp-bengaluru-91e2e1f1/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/intern-data-programming-labcorp-bengaluru-47d0a500/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://aldovra.com/job/associate-vaccine-bangalore-abbott-bengaluru-9d7d3fe9/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/associate-procurement-professional-caterpillar-chennai-432de3f8/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/process-associate-wipro-kolkata-f79b0766/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/associate-wipro-mumbai-60ddb4a1/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
@@ -166,7 +165,6 @@
   <url><loc>https://aldovra.com/job/junior-ai-engineer-accorcorpo-delhi-ncr-12fe3a3a/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/intern-ge-vernova-hyderabad-beb283d5/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/digital-marketing-intern-hancod-digital-ba8b2cad/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://aldovra.com/job/physical-design-engineer-trainee-siliconus-technologies-private-limited-bengalur-3d37d9c5/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/associate-analyst-tax-fs-tax-gcr-global-compliance-reporting-mumbai-ey-mumbai-18d57a88/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/external-intern-hewlett-packard-enterprise-bengaluru-d66686e5/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/sales-rep-territory-business-executive-novartis-85ddab24/</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
@@ -523,7 +521,6 @@
   <url><loc>https://aldovra.com/job/project-analyst-forensics-national-asu-forensics-investigations-compliance-mumba-5a98bf40/</loc><lastmod>2026-11-19</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/associate-operations-operations-cbs-fin-controlling-general-accounting-gurgaon-e-27c5eec5/</loc><lastmod>2026-11-19</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/engineer-standard-cell-design-micron-hyderabad-474f6b90/</loc><lastmod>2026-11-19</lastmod><priority>0.6</priority></url>
-  <url><loc>https://aldovra.com/job/analog-design-and-custom-layout-cad-engineer-cadence-hyderabad-543695ad/</loc><lastmod>2026-11-19</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/service-desk-analyst-l1-contract-wipro-f8e643f6/</loc><lastmod>2026-11-19</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/administrator-l0-contract-wipro-delhi-ncr-3522c0df/</loc><lastmod>2026-11-19</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/administrator-l0-contract-wipro-7ccfba5a/</loc><lastmod>2026-11-19</lastmod><priority>0.6</priority></url>
