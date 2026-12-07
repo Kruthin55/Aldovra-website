@@ -243,6 +243,38 @@
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { prompt("Copy:", text); });
     else prompt("Copy:", text);
   }
+  // Email for a verified student: with 1 verified skill it sends the certificate + how to unlock the free resume;
+  // with 2+ it is the resume email. Profile link only when the profile is public (a private /u link is empty).
+  function studentMail(r) {
+    var first = (r.full_name || "").split(" ")[0] || "there";
+    var skills = r.skills || [];
+    var certLines = skills.map(function (k) {
+      return "- " + k.skill + " (" + pct(k.score) + ")\n  Credential ID: " + k.code + "\n  Check it: https://aldovra.com/cert/?" + k.code;
+    }).join("\n");
+    var profile = r.profile_slug && r.is_public
+      ? "Your public verified profile: https://aldovra.com/u/?" + r.profile_slug
+      : "Tip: turn on your public profile in the dashboard (Verified Profile) to get one link that shows all your verified skills.";
+    var linkedin = "Add it to LinkedIn: Profile > Add section > Licenses & certifications. Name: " + (skills[0] ? skills[0].skill : "Skill") +
+      " (Aldovra Verified), Issuing organization: Aldovra, Credential ID and URL from above. Or use the \"Add to LinkedIn\" button on your certificate page.";
+    if (skills.length >= 2) {
+      return {
+        subject: "Your Aldovra verified resume",
+        body: "Hi " + first + ",\n\nCongratulations on verifying " + skills.length + " skills on Aldovra. Your personalised resume with your verified skills is attached.\n\n" +
+          "Your certificates:\n" + certLines + "\n\n" + profile + "\n\n" + linkedin +
+          "\n\nPut the certificate links on your resume and LinkedIn, so anyone can check your skills in one click.\n\nAll the best,\nTeam Aldovra"
+      };
+    }
+    var k = skills[0] || { skill: "your skill", score: 0, code: "" };
+    return {
+      subject: "Your Aldovra certificate: " + k.skill + " verified",
+      body: "Hi " + first + ",\n\nCongratulations! Our team reviewed your exam recording and your " + k.skill + " skill is now verified on Aldovra.\n\n" +
+        "Your certificate:\n" + certLines + "\n\nAnyone (a recruiter, a college, an interviewer) can open that link or scan the QR on the certificate to check it is real.\n\n" +
+        linkedin + "\n\n" + profile + "\n\n" +
+        "Next: verify one more skill and our team will make you a free personalised resume with both verified skills and their proof links, and email it to you. " +
+        "Your other skill tests are waiting in your dashboard: https://aldovra.com/dashboard.html\n\n" +
+        "All the best,\nTeam Aldovra\nsupport@aldovra.com"
+    };
+  }
   function loadVerified() {
     var p = panel("verified");
     if (!p.dataset.ready) {
@@ -292,15 +324,15 @@
         var skills = (r.skills || []).map(function (k) {
           return '<a class="adm-chip ok" href="/cert/?' + encodeURIComponent(k.code) + '" target="_blank" rel="noopener">' + esc(k.skill) + " " + pct(k.score) + "</a>";
         }).join(" ");
-        var mail = "mailto:" + encodeURIComponent(r.email || "") + "?subject=" + encodeURIComponent("Your Aldovra verified resume") +
-          "&body=" + encodeURIComponent("Hi " + ((r.full_name || "").split(" ")[0] || "there") + ",\n\nCongratulations on verifying your skills on Aldovra. Your resume with your verified skills is attached.\n\nYour verified profile: https://aldovra.com/u/?" + (r.profile_slug || "") + "\n\nAll the best,\nTeam Aldovra");
+        var mailInfo = studentMail(r);
+        var mail = "mailto:" + encodeURIComponent(r.email || "") + "?subject=" + encodeURIComponent(mailInfo.subject) + "&body=" + encodeURIComponent(mailInfo.body);
         return "<tr><td><b>" + esc(r.full_name || "—") + "</b><small>" + esc(r.email || "") + "<br>First verified " + when(r.first_verified_at) + "</small></td>" +
           "<td>" + esc([r.degree, r.college].filter(Boolean).join(", ") || "—") + "<small>" + esc([r.graduation_year, r.city, r.career_track].filter(Boolean).join(" · ")) + "</small></td>" +
           "<td>" + skills + "</td><td>" + (links || "—") + "</td>" +
           "<td>" + (r.resume_sent_at ? '<span class="adm-chip ok">Sent ' + when(r.resume_sent_at) + "</span>" : '<span class="adm-chip">Not sent</span>') + "</td>" +
           '<td style="white-space:nowrap"><button class="adm-btn sm" type="button" data-ver-copy="' + i + '">Copy details</button> ' +
           '<a class="adm-btn sm ok" style="display:inline-flex;align-items:center;text-decoration:none" href="/admin-resume.html?user=' + encodeURIComponent(r.user_id) + '" target="_blank" rel="noopener">Make resume</a> ' +
-          '<a class="adm-btn sm" href="' + mail + '">Email</a> ' +
+          '<a class="adm-btn sm" href="' + mail + '">' + ((r.skills || []).length >= 2 ? "Email resume" : "Email certificate") + '</a> ' +
           '<button class="adm-btn sm" type="button" data-ver-sent="' + i + '">' + (r.resume_sent_at ? "Undo sent" : "Mark sent") + "</button></td></tr>";
       }).join("") + "</tbody></table></div>";
     body.querySelectorAll("[data-ver-copy]").forEach(function (b) {
