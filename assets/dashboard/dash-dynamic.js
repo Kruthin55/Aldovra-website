@@ -297,11 +297,27 @@
     window.__aldovraProfilePhotoUrl = signed.signedUrl;
     applyProfilePhoto(signed.signedUrl);
   }
+  async function shrinkAvatar(file) {
+    try {
+      if (!file || !/^image\//.test(file.type)) return null;
+      const url = URL.createObjectURL(file);
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      const max = 400, scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const blob = await new Promise((res) => c.toBlob(res, "image/webp", 0.82));
+      if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return null;
+      return new File([blob], "avatar.webp", { type: "image/webp" });
+    } catch (e) { return null; }
+  }
   async function uploadProfilePhoto() {
     if (!currentUser || !pendingProfilePhoto) {
       return { ok: true };
     }
-    const file = pendingProfilePhoto;
+    // Shrink to 400px WebP before upload (a phone photo is 2-5 MB; the avatar shows at <=120px).
+    const file = (await shrinkAvatar(pendingProfilePhoto)) || pendingProfilePhoto;
     const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
     const path = `${currentUser.id}/avatar.${extension}`;
     const { error } = await db.storage.from("profile-avatars").upload(path, file, {
@@ -313,6 +329,9 @@
       console.error("Profile photo upload error:", error);
       return { ok: false, message: error.message };
     }
+    // Remove the older avatar in another format so only one file is kept.
+    const others = ["jpg", "png", "webp"].filter((e) => e !== extension).map((e) => `${currentUser.id}/avatar.${e}`);
+    db.storage.from("profile-avatars").remove(others).catch(() => {});
     window.__aldovraProfilePhotoUrl = null;
     await loadProfilePhoto();
     return { ok: true };
