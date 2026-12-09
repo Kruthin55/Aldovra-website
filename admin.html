@@ -1810,6 +1810,11 @@ async function loadEnvironmentVideoReviewQueue() {
     const { data, error } = await db.rpc("admin_exam_review_queue", { p_status: examReviewFilter });
     if (error) throw error;
     const rows = Array.isArray(data) ? data : [];
+    // Keep the tab badge in step with the queue (it was only set when Overview loaded, so it stayed after approving).
+    const waiting = examReviewFilter === "pending" ? rows.length
+      : examReviewFilter === "all" ? rows.filter((r) => r.pending).length : null;
+    const badge = document.getElementById("admReviewBadge");
+    if (badge && waiting !== null) { badge.hidden = !waiting; badge.textContent = waiting; }
     const filters =
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
       ["pending", "done", "all"]
