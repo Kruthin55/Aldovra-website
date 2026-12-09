@@ -243,37 +243,56 @@
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { prompt("Copy:", text); });
     else prompt("Copy:", text);
   }
-  // Email for a verified student: with 1 verified skill it sends the certificate + how to unlock the free resume;
-  // with 2+ it is the resume email. Profile link only when the profile is public (a private /u link is empty).
+  // Email for a verified student (founder, 9 Dec 2026: same email for everyone, praising how fast they finished,
+  // then the ladder: 2 verified skills -> free resume; more than 2 -> short interview on those exams -> qualified).
+  function examTime(sec) {
+    if (!sec || sec < 0) return "";
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m ? m + " min " : "") + (s ? s + " sec" : "").trim();
+  }
   function studentMail(r) {
-    var first = (r.full_name || "").split(" ")[0] || "there";
+    var first = (r.full_name || "").trim() || "there"; // full name: Indian names often start with the surname
     var skills = r.skills || [];
+    var n = skills.length;
     var certLines = skills.map(function (k) {
-      return "- " + k.skill + " (" + pct(k.score) + ")\n  Credential ID: " + k.code + "\n  Check it: https://aldovra.com/cert/?" + k.code;
+      var t = examTime(k.exam_seconds);
+      return "- " + k.skill + ": " + pct(k.score) + (t ? " in " + t + (k.questions ? " (" + k.questions + " questions)" : "") : "") +
+        "\n  Credential ID: " + k.code + "\n  Check it: https://aldovra.com/cert/?" + k.code;
     }).join("\n");
+    // Praise the newest certificate's time.
+    var latest = skills.slice().sort(function (x, y) { return String(y.issued_at).localeCompare(String(x.issued_at)); })[0] || {};
+    var lt = examTime(latest.exam_seconds), fast = latest.exam_seconds && latest.questions && latest.exam_seconds / latest.questions < 20;
+    var praise = lt
+      ? "You answered " + (latest.questions || "all the") + " " + (latest.skill || "") + " questions in just " + lt + " and scored " + pct(latest.score) + ". " +
+        (fast ? "That is one of the fastest results we have seen. Great speed and accuracy!" : "Well done, that is a strong, focused performance!")
+      : "Well done on a strong performance!";
+    var ladder =
+      "How Aldovra verification works from here:\n" +
+      "1. Prove 2 skills → our team makes you a free personalised resume with your verified skills and proof links." + (n >= 2 ? " (Done ✓)" : "") + "\n" +
+      "2. Prove more than 2 skills → a short interview with our team (10–15 minutes, based on the tests you have passed)." + (n >= 3 ? " (You are here)" : "") + "\n" +
+      "3. Qualify in the interview → you become an Aldovra qualified fresher: first access to the opportunities we share and a top place in the verified pool that recruiters joining Aldovra search.";
+    var next = n >= 3
+      ? "You have proved " + n + " skills, so you are ready for the interview. Reply to this email with 2–3 times that suit you this week and we will send a Google Meet link."
+      : n === 2
+        ? "Your personalised resume is attached. Prove one more skill to unlock the interview."
+        : "Next step: prove one more skill from your dashboard and we will make your free resume.";
     var profile = r.profile_slug && r.is_public
       ? "Your public verified profile: https://aldovra.com/u/?" + r.profile_slug
       : "Tip: turn on your public profile in the dashboard (Verified Profile) to get one link that shows all your verified skills.";
-    var linkedin = "Add it to LinkedIn: Profile > Add section > Licenses & certifications. Name: " + (skills[0] ? skills[0].skill : "Skill") +
-      " (Aldovra Verified), Issuing organization: Aldovra, Credential ID and URL from above. Or use the \"Add to LinkedIn\" button on your certificate page.";
-    if (skills.length >= 2) {
-      return {
-        subject: "Your Aldovra verified resume",
-        body: "Hi " + first + ",\n\nCongratulations on verifying " + skills.length + " skills on Aldovra. Your personalised resume with your verified skills is attached.\n\n" +
-          "Your certificates:\n" + certLines + "\n\n" + profile + "\n\n" + linkedin +
-          "\n\nPut the certificate links on your resume and LinkedIn, so anyone can check your skills in one click.\n\nAll the best,\nTeam Aldovra"
-      };
-    }
-    var k = skills[0] || { skill: "your skill", score: 0, code: "" };
-    return {
-      subject: "Your Aldovra certificate: " + k.skill + " verified",
-      body: "Hi " + first + ",\n\nCongratulations! Our team reviewed your exam recording and your " + k.skill + " skill is now verified on Aldovra.\n\n" +
-        "Your certificate:\n" + certLines + "\n\nAnyone (a recruiter, a college, an interviewer) can open that link or scan the QR on the certificate to check it is real.\n\n" +
-        linkedin + "\n\n" + profile + "\n\n" +
-        "Next: verify one more skill and our team will make you a free personalised resume with both verified skills and their proof links, and email it to you. " +
-        "Your other skill tests are waiting in your dashboard: https://aldovra.com/dashboard.html\n\n" +
-        "All the best,\nTeam Aldovra\nsupport@aldovra.com"
-    };
+    var subject = n >= 3 ? "Aldovra: " + n + " skills verified, you are invited to the interview"
+      : n === 2 ? "Your Aldovra verified resume"
+      : "Your Aldovra certificate: " + (skills[0] ? skills[0].skill : "skill") + " verified";
+    var body =
+      "Hi " + first + ",\n\nCongratulations! Our team reviewed your exam recording and your skill" + (n > 1 ? "s are" : " is") + " verified on Aldovra.\n\n" +
+      praise + "\n\n" +
+      "Your certificate" + (n > 1 ? "s" : "") + ":\n" + certLines + "\n\n" +
+      "Anyone (a recruiter, a college, an interviewer) can open these links or scan the QR on the certificate to check they are real. " +
+      "Add them to LinkedIn under Licenses & certifications (Issuing organization: Aldovra, with the Credential ID and URL), or use the \"Add to LinkedIn\" button on the certificate page.\n\n" +
+      ladder + "\n\n" + next + "\n\n" +
+      "The interview simply checks that the results are really yours, so be ready to explain your answers. If it shows a test was not taken honestly, the certificate can be revoked, as our Terms say.\n\n" +
+      profile + "\nYour dashboard: https://aldovra.com/dashboard.html\n\n" +
+      "All the best,\nTeam Aldovra\nsupport@aldovra.com";
+    return { subject: subject, body: body };
   }
   function loadVerified() {
     var p = panel("verified");
@@ -332,7 +351,7 @@
           "<td>" + (r.resume_sent_at ? '<span class="adm-chip ok">Sent ' + when(r.resume_sent_at) + "</span>" : '<span class="adm-chip">Not sent</span>') + "</td>" +
           '<td style="white-space:nowrap"><button class="adm-btn sm" type="button" data-ver-copy="' + i + '">Copy details</button> ' +
           '<a class="adm-btn sm ok" style="display:inline-flex;align-items:center;text-decoration:none" href="/admin-resume.html?user=' + encodeURIComponent(r.user_id) + '" target="_blank" rel="noopener">Make resume</a> ' +
-          '<a class="adm-btn sm" href="' + mail + '">' + ((r.skills || []).length >= 2 ? "Email resume" : "Email certificate") + '</a> ' +
+          '<a class="adm-btn sm" href="' + mail + '">' + ((r.skills || []).length >= 3 ? "Email interview invite" : (r.skills || []).length === 2 ? "Email resume" : "Email certificate") + '</a> ' +
           '<button class="adm-btn sm" type="button" data-ver-sent="' + i + '">' + (r.resume_sent_at ? "Undo sent" : "Mark sent") + "</button></td></tr>";
       }).join("") + "</tbody></table></div>";
     body.querySelectorAll("[data-ver-copy]").forEach(function (b) {
