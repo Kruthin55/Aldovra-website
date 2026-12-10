@@ -94,6 +94,7 @@
     { id: "overview", label: "Overview" },
     { id: "students", label: "Students", sections: ["studentDirectory"] },
     { id: "reviews", label: "Exam reviews", sections: ["environmentVideoReviewQueue"] },
+    { id: "followups", label: "Follow-ups" },
     { id: "verified", label: "Verified students" },
     { id: "certificates", label: "Certificates" },
     { id: "recruiters", label: "Recruiters" },
@@ -208,6 +209,117 @@
   }
 
 
+
+  /* ---------------------------------------------------------------- follow-ups (10 Dec 2026)
+     Founder: registered students stop half way (no resume, or tests ready but never started).
+     One list by stage + a personal email per student with honest numbers from other students. */
+  var fuData = null;
+  var FU_STAGES = [
+    { id: "resume_no_test", label: "Tests ready, not started" },
+    { id: "no_resume", label: "No resume yet" },
+    { id: "retry", label: "Tried, below 75%" },
+    { id: "review", label: "Passed, in review" },
+    { id: "verified1", label: "1 skill verified" },
+    { id: "verified2", label: "2+ skills verified" }
+  ];
+  function fuStage(r) {
+    if (r.certificates >= 2) return "verified2";
+    if (r.certificates === 1) return "verified1";
+    if (r.best_score >= 75) return "review";
+    if (r.tests_taken > 0) return "retry";
+    if (r.resume_status) return "resume_no_test";
+    return "no_resume";
+  }
+  function fuMail(r, proof) {
+    var name = (r.full_name || "").trim() || "there";
+    var p = proof || {};
+    var social = (p.tests_taken ? p.tests_taken + " skill tests have been taken on Aldovra" : "Freshers are taking skill tests on Aldovra") +
+      (p.verified_students ? ", and " + p.verified_students + " freshers already hold verified certificates" : "") + ". " +
+      (p.live_jobs ? "Right now there are " + p.live_jobs + " live fresher jobs on Aldovra, updated every day." : "");
+    var dash = "https://aldovra.com/dashboard.html";
+    var sign = "\n\nIf anything is not working, just reply to this email.\n\nAll the best,\nTeam Aldovra\nsupport@aldovra.com";
+    var st = fuStage(r);
+    if (st === "no_resume") return { subject: "Your Aldovra skill tests are one step away",
+      body: "Hi " + name + ",\n\nThanks for joining Aldovra! You are one step away from your first skill test: upload your resume (PDF) in your dashboard. It takes 2 minutes, and we read it and get a test ready for every skill you have.\n\n" + social +
+        "\n\nYour first test is free. Score 75%+ and you get a certificate anyone can check. Verify 2 skills and our team makes you a free professional resume.\n\nUpload your resume: " + dash + sign };
+    if (st === "resume_no_test") return { subject: "Your " + (r.tests_found || "") + " skill tests are ready on Aldovra",
+      body: "Hi " + name + ",\n\nWe read your resume and your skill tests are ready" + (r.tests_found ? " (" + r.tests_found + " skills found)" : "") + ". Your first test is free.\n\n" + social +
+        "\n\nThe test takes about 20 minutes on a laptop (camera, mic and screen recorded, no phone video). Not ready yet? Try the free 5-minute quick check on your phone first.\n\nWhat you get:\n- Score 75%+ → a certificate with a link anyone can check\n- 2 verified skills → a free professional resume made by our team\n- 3+ verified skills → a short interview with our team, then you become an Aldovra qualified fresher\n\nStart your free test: " + dash + sign };
+    if (st === "retry") return { subject: "You were close on Aldovra. Try again?",
+      body: "Hi " + name + ",\n\nYou scored " + Math.round(r.best_score) + "% in your Aldovra skill test. You need 75% for a certificate, so you are " + Math.max(1, Math.ceil(75 - r.best_score)) + "% away.\n\n" + social +
+        "\n\nYour result page shows your weakest topics and how many more right answers you need. You will get fresh questions in the next attempt, never the same ones. You can also try another skill from your resume.\n\nYour dashboard: " + dash + sign };
+    if (st === "review") return { subject: "Your Aldovra test is being reviewed",
+      body: "Hi " + name + ",\n\nGreat job, you scored " + Math.round(r.best_score) + "%! Our team is reviewing your exam recording and you will get your certificate as soon as it is approved.\n\nMeanwhile, take your next skill test: 2 verified skills get you a free professional resume from our team.\n\nYour dashboard: " + dash + sign };
+    if (st === "verified1") return { subject: "One more skill and we build your resume",
+      body: "Hi " + name + ",\n\nYou have 1 verified skill on Aldovra. Verify one more and our team will prepare a free professional resume with both verified skills and their proof links.\n\n" + social + "\n\nYour dashboard: " + dash + sign };
+    return { subject: "Your next step on Aldovra",
+      body: "Hi " + name + ",\n\nYou have " + r.certificates + " verified skills on Aldovra. Verify one more to unlock a short interview with our team (10 to 15 minutes, about your tests). Qualify and you become an Aldovra qualified fresher.\n\nYour dashboard: " + dash + sign };
+  }
+  function loadFollowups() {
+    var p = panel("followups");
+    if (!p.dataset.ready) {
+      p.dataset.ready = "1";
+      p.innerHTML = '<div class="adm-head"><div><div class="adm-kicker">Bring students back</div><h2>Follow-ups</h2>' +
+        "<p>Every registered student by stage. Email opens a personal message for their stage from your mail app, with real numbers from other students. Mark sent so you do not mail the same person twice in a week.</p></div>" +
+        '<div><button class="adm-btn" type="button" id="admFuReload">Refresh</button></div></div>' +
+        '<div class="adm-filters" id="admFuStages"></div>' +
+        '<div class="adm-filters"><input type="search" id="admFuQ" placeholder="Search name, email, college…" aria-label="Search students">' +
+        '<select id="admFuShow" aria-label="Nudge status"><option value="due">Not mailed in 7 days</option><option value="all">All</option></select></div>' +
+        '<div id="admFuBody"></div>';
+      $("#admFuReload").addEventListener("click", function () { fuData = null; loadFollowups(); });
+      $("#admFuQ").addEventListener("input", renderFollowups);
+      $("#admFuShow").addEventListener("change", renderFollowups);
+      p.dataset.stage = "resume_no_test";
+    }
+    $("#admFuBody").innerHTML = '<div class="adm-loading">Loading…</div>';
+    rpc("admin_student_followups").then(function (d) { fuData = d || { students: [] }; renderFollowups(); })
+      .catch(function (e) { $("#admFuBody").innerHTML = errBox(e); });
+  }
+  function renderFollowups() {
+    if (!fuData) return;
+    var p = panel("followups"), stage = p.dataset.stage;
+    var all = fuData.students || [], counts = {};
+    all.forEach(function (r) { var s = fuStage(r); counts[s] = (counts[s] || 0) + 1; });
+    $("#admFuStages").innerHTML = FU_STAGES.map(function (s) {
+      return '<button type="button" class="adm-btn sm' + (s.id === stage ? " ok" : "") + '" data-fu-stage="' + s.id + '">' + s.label + " (" + (counts[s.id] || 0) + ")</button>";
+    }).join(" ");
+    $("#admFuStages").querySelectorAll("[data-fu-stage]").forEach(function (b) {
+      b.onclick = function () { p.dataset.stage = b.getAttribute("data-fu-stage"); renderFollowups(); };
+    });
+    var q = ($("#admFuQ").value || "").toLowerCase(), due = $("#admFuShow").value === "due";
+    var weekAgo = Date.now() - 7 * 864e5;
+    var rows = all.filter(function (r) {
+      if (fuStage(r) !== stage) return false;
+      if (due && r.last_nudged_at && new Date(r.last_nudged_at).getTime() > weekAgo) return false;
+      return !q || [r.full_name, r.email, r.college, r.city].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+    var body = $("#admFuBody");
+    if (!rows.length) { body.innerHTML = '<div class="adm-empty">No one here right now.</div>'; return; }
+    var bcc = rows.map(function (r) { return r.email; }).filter(Boolean);
+    var group = fuMail({ full_name: "", tests_found: 0, best_score: 60, certificates: stage === "verified2" ? 2 : stage === "verified1" ? 1 : 0, tests_taken: stage === "retry" || stage === "review" ? 1 : 0, resume_status: stage === "no_resume" ? null : "analyzed" }, fuData.proof);
+    var groupBody = group.body.replace(/^Hi there,/, "Hi,").replace(/You scored 60% in your Aldovra skill test\. You need 75% for a certificate, so you are 15% away\./, "You took an Aldovra skill test but did not reach 75% yet.").replace(/Great job, you scored 60%!/, "Great job on passing!");
+    body.innerHTML =
+      '<p class="adm-note">' + rows.length + " students. Personal emails work best. To reach everyone at once: " +
+      '<a class="adm-btn sm" href="mailto:?bcc=' + encodeURIComponent(bcc.join(",")) + "&subject=" + encodeURIComponent(group.subject) + "&body=" + encodeURIComponent(groupBody) + '">Email all (BCC)</a> ' +
+      '<button type="button" class="adm-btn sm" id="admFuMarkAll">Mark all sent</button> (Gmail allows about 500 a day; BCC keeps their emails private.)</p>' +
+      '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Student</th><th>Progress</th><th>Last seen</th><th>Mailed</th><th></th></tr></thead><tbody>' +
+      rows.map(function (r, i) {
+        var m = fuMail(r, fuData.proof);
+        var prog = [r.resume_status ? "Resume ✓" : "No resume", r.tests_found ? r.tests_found + " tests found" : "", r.tests_taken ? r.tests_taken + " taken, best " + Math.round(r.best_score || 0) + "%" : "", r.certificates ? r.certificates + " verified" : "", "Profile " + (r.profile_completion || 0) + "%"].filter(Boolean).join(" · ");
+        return "<tr><td><b>" + esc(r.full_name || "—") + "</b><small>" + esc(r.email || "") + (r.college ? "<br>" + esc(r.college) : "") + "<br>Joined " + when(r.created_at) + "</small></td>" +
+          "<td>" + esc(prog) + "</td><td>" + (r.last_sign_in_at ? when(r.last_sign_in_at) : "—") + "</td>" +
+          "<td>" + (r.last_nudged_at ? '<span class="adm-chip ok">' + when(r.last_nudged_at) + "</span>" : '<span class="adm-chip">Not yet</span>') + "</td>" +
+          '<td style="white-space:nowrap"><a class="adm-btn sm" href="mailto:' + encodeURIComponent(r.email || "") + "?subject=" + encodeURIComponent(m.subject) + "&body=" + encodeURIComponent(m.body) + '" data-fu-mail="' + i + '">Email</a> ' +
+          '<button type="button" class="adm-btn sm" data-fu-done="' + i + '">Mark sent</button></td></tr>';
+      }).join("") + "</tbody></table></div>";
+    function mark(list, btn) {
+      if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+      Promise.all(list.map(function (r) { return rpc("admin_mark_nudged", { p_user: r.user_id, p_stage: stage }).then(function () { r.last_nudged_at = new Date().toISOString(); }); }))
+        .then(renderFollowups).catch(function (e) { alert("Could not save: " + (e.message || e)); renderFollowups(); });
+    }
+    body.querySelectorAll("[data-fu-done]").forEach(function (b) { b.onclick = function () { mark([rows[+b.getAttribute("data-fu-done")]], b); }; });
+    $("#admFuMarkAll").onclick = function () { if (confirm("Mark all " + rows.length + " as mailed today?")) mark(rows, this); };
+  }
   /* ---------------------------------------------------------------- verified students (13 Nov 2026) */
   /* Everyone with at least one valid certificate: contact, profile, verified skills and resume facts,
      so the team can prepare and email the custom resume promised on the homepage. */
@@ -894,7 +1006,7 @@
     }).catch(function (e) { $("#admErrBody").innerHTML = errBox(e); });
   }
 
-  var LOADERS = { verified: loadVerified, overview: loadOverview, recruiters: loadRecruiters, certificates: loadCertificates, payments: loadPayments, health: loadHealth, jobs: loadJobs, jobposts: loadJobPosts, channels: loadChannels, support: loadSupport };
+  var LOADERS = { followups: loadFollowups, verified: loadVerified, overview: loadOverview, recruiters: loadRecruiters, certificates: loadCertificates, payments: loadPayments, health: loadHealth, jobs: loadJobs, jobposts: loadJobPosts, channels: loadChannels, support: loadSupport };
 
   function ready(user) {
     document.body.classList.remove("adm-locked");
