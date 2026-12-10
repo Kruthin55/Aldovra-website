@@ -140,20 +140,40 @@
     var el = document.createElement("section");
     el.id = "aldResumeCard";
     el.className = "aldmo-resume";
-    /* 17 Nov 2026: the free resume needs 2 verified skills (one free + at least one paid test). */
+    /* 17 Nov 2026: the free resume needs 2 verified skills. 10 Dec 2026: the card shows the whole ladder,
+       same as the verified-student email: 2 skills -> resume, 3+ -> short interview, then qualified fresher. */
     var NEED = 2, left = Math.max(0, NEED - certs);
-    var kicker = left ? "Free when you verify " + NEED + " skills" : "Your free resume";
-    var title = left === 0 ? "We are preparing your resume" : left === 1 ? "One more verified skill. <em>Then we build your resume.</em>" : "Prove your skills. <em>We build your resume.</em>";
-    var text = left === 0
-      ? "You have " + certs + " verified skills. Our team is preparing a professional resume with your skill proof added, and will email it to you."
-      : left === 1
-        ? "You have 1 verified skill. Verify one more and our team prepares a professional, ATS-friendly resume with your skill proof added (score, level and credential link for each skill), and emails it to you."
-        : "Verify 2 skills (75% or more with an approved video). Our team then prepares a professional, ATS-friendly resume with your skill proof added, and emails it to you. No extra cost.";
+    var kicker = certs >= 3 ? "Interview stage" : left ? "Free when you verify " + NEED + " skills" : "Your free resume";
+    var title = certs >= 3
+      ? "You have " + certs + " verified skills. <em>Interview next.</em>"
+      : left === 0
+        ? "We are preparing your resume. <em>One more skill unlocks the interview.</em>"
+        : left === 1
+          ? "One more verified skill. <em>Then we build your resume.</em>"
+          : "Prove your skills. <em>We build your resume.</em>";
+    var text = certs >= 3
+      ? "Our team will email you to schedule a short interview (10 to 15 minutes) based on the tests you passed. Qualify and you become an Aldovra qualified fresher: first access to the opportunities we share and a top place in the verified pool."
+      : left === 0
+        ? "You have " + certs + " verified skills. Our team is preparing a professional resume with your skill proof and will email it to you. Verify one more skill to unlock a short interview with our team."
+        : left === 1
+          ? "You have 1 verified skill. Verify one more and our team prepares a professional, ATS-friendly resume with your skill proof added (score, level and credential link for each skill), and emails it to you."
+          : "Verify 2 skills (75% or more, reviewed by our team). We then prepare a professional, ATS-friendly resume with your skill proof added, and email it to you. No extra cost.";
+    var steps = [
+      { t: "Skill 1", done: certs >= 1 },
+      { t: "Skill 2", done: certs >= 2 },
+      { t: "Resume", done: certs >= 2 },
+      { t: "Skill 3", done: certs >= 3 },
+      { t: "Interview", done: false },
+      { t: "Qualified", done: false }
+    ];
+    var cur = steps.findIndex(function (x) { return !x.done; });
     el.innerHTML =
       '<div class="aldmo-rtext"><span class="aldmo-bk">' + kicker + "</span><h3>" + title + "</h3><p>" + text + "</p>" +
-      '<div class="aldmo-ract">' + (left ? '<button type="button" class="aldmo-btn" data-ald-go="assessments">Go to my tests</button>' : "") +
+      '<div class="aldmo-ract">' + (certs < 3 ? '<button type="button" class="aldmo-btn" data-ald-go="assessments">' + (certs ? "Verify my next skill" : "Go to my tests") + "</button>" : "") +
       '<a class="aldmo-btn2" href="/assets/sample-resume.webp?v=20261118d" target="_blank" rel="noopener">See a sample resume</a></div>' +
-      (left ? '<ol class="aldmo-rsteps" aria-label="Resume progress">' + [0, 1].map(function (i) { return '<li class="' + (i < certs ? "done" : "") + '">Skill ' + (i + 1) + (i < certs ? " verified" : "") + "</li>"; }).join("") + '<li class="' + (left ? "" : "done") + '">Resume</li></ol>' : "") +
+      '<ol class="aldmo-rsteps" aria-label="Your verification path">' + steps.map(function (x, i) {
+        return '<li class="' + (x.done ? "done" : i === cur ? "now" : "") + '">' + x.t + (x.done ? " ✓" : "") + "</li>";
+      }).join("") + "</ol>" +
       "</div>" +
       '<a class="aldmo-rimg" href="/assets/sample-resume.webp?v=20261118d" target="_blank" rel="noopener" aria-label="See how your skill proof looks"><img src="/assets/sample-resume.webp?v=20261118d" alt="" loading="lazy" width="720" height="760"></a>';
     anchor.parentNode.insertBefore(el, anchor.nextSibling);

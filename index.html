@@ -580,6 +580,20 @@ footer { background: var(--inverse-bg); color: var(--inverse-ink); padding: clam
 .cmp.alt::after, .price.feat::after { display: none; }
 section[id], [id].anchor, #top { scroll-margin-top: 96px; }
 /* Free resume section (17 Nov 2026) */
+/* Verification ladder (10 Dec 2026): same steps as the verified-student email */
+.lad { margin-top: 22px; background: var(--card); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.4); padding: 40px 48px; }
+.lad h3 { font-size: clamp(24px, 2.8vw, 34px); letter-spacing: -.03em; font-weight: 600; margin: 10px 0 6px; }
+.lad h3 em { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; color: var(--accent); }
+.lad > p { color: var(--muted); max-width: 62ch; margin: 0 0 26px; line-height: 1.55; }
+.lad ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; counter-reset: lad; }
+.lad li { position: relative; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 18px 18px; counter-increment: lad; }
+.lad li::before { content: counter(lad, decimal-leading-zero); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--accent); letter-spacing: .08em; }
+.lad li b { display: block; font-size: 16px; margin: 8px 0 6px; letter-spacing: -.01em; }
+.lad li span { display: block; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.lad li.top { background: var(--accent-soft); border-color: var(--accent); }
+.lad small { display: block; margin-top: 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+@media (max-width: 900px) { .lad { padding: 28px 22px; } .lad ol { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 520px) { .lad ol { grid-template-columns: minmax(0, 1fr); } }
 .rs-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.4); padding: 56px; overflow: hidden; }
 .rs-kicker { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .rs-wrap h2 { font-size: clamp(34px, 4.4vw, 58px); line-height: 1.02; letter-spacing: -.035em; font-weight: 600; margin: 14px 0 18px; }
@@ -828,6 +842,18 @@ section[id], [id].anchor, #top { scroll-margin-top: 96px; }
         <div class="rs-art" aria-hidden="true">
           <div class="rs-paper"><img src="assets/sample-resume.webp?v=20261118d" alt="" width="900" height="1273" loading="lazy" decoding="async"></div>
         </div>
+      </div>
+      <div class="lad" data-reveal id="verification-path">
+        <span class="rs-kicker">Your path on Aldovra</span>
+        <h3>Prove more skills. <em>Unlock more.</em></h3>
+        <p>Every verified skill takes you one step further. The interview is a short talk with our team about the tests you have already passed, to confirm the results are really yours.</p>
+        <ol>
+          <li><b>First skill verified</b><span>Your first test is free. Score 75%+, our team reviews the recording and you get a certificate anyone can check.</span></li>
+          <li><b>2 skills: free resume</b><span>Our team prepares a professional resume with your verified skills and proof links, and emails it to you.</span></li>
+          <li><b>3+ skills: short interview</b><span>A 10 to 15 minute call with our team, based on your test results. Be ready to explain your answers.</span></li>
+          <li class="top"><b>Aldovra qualified fresher</b><span>First access to the opportunities we share and a top place in the verified pool that recruiters joining Aldovra search.</span></li>
+        </ol>
+        <small>Honest promise: we never charge for a job, and no step guarantees a job or an interview with a company. If an interview shows a test was not taken honestly, the certificate can be revoked.</small>
       </div>
     </div>
   </section>
@@ -1107,6 +1133,7 @@ section[id], [id].anchor, #top { scroll-margin-top: 96px; }
         <div class="faq-item open"><button class="faq-q" type="button" aria-expanded="true">Is the first assessment really free?<span class="pm"></span></button><div class="faq-a"><div><p>Yes. Your first assessment attempt is free. No payment is required. You only pay if you choose to reattempt.</p></div></div></div>
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">What makes a profile “verified”?<span class="pm"></span></button><div class="faq-a"><div><p>A score of 75% or above, approved after our team reviews the exam recording, makes your skill verified: you get a certificate, a proof link for LinkedIn and your resume, and a place in the verified pool that recruiters who join Aldovra search.</p></div></div></div>
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Do I need a phone video for the test?<span class="pm"></span></button><div class="faq-a"><div><p>No. You take the test on a laptop or desktop (Chrome or Edge) with your laptop camera and microphone on and your screen shared. No phone recording and no YouTube upload. A person from our team reviews every passed exam before the certificate is issued, usually within 48 hours. On your phone you can try a free 5-minute quick skill check to see how ready you are.</p></div></div></div>
+        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">What happens after I verify my skills?<span class="pm"></span></button><div class="faq-a"><div><p>Each verified skill gets a certificate anyone can check. Verify 2 skills and our team makes you a free professional resume with your proof links. Verify 3 or more and we invite you to a short interview (10 to 15 minutes) about the tests you passed. Qualify and you become an Aldovra qualified fresher: first access to the opportunities we share and a top place in the verified pool that recruiters joining Aldovra search. No step guarantees a job.</p></div></div></div>
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">How much does a reattempt cost?<span class="pm"></span></button><div class="faq-a"><div><p>Every reattempt costs ₹49 (about the price of one masala dosa), whatever your score. There is a 24-hour gap between attempts, and you can take up to 10 attempts of a skill in 30 days. Each attempt has new questions.</p></div></div></div>
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Why pay to verify a skill if I can just list it?<span class="pm"></span></button><div class="faq-a"><div><p>Anyone can list a skill. A verified skill comes with a proctored score and a certificate link that recruiters can check, a resume we prepare for you once 2 skills are verified, and a place in the verified pool that recruiters joining Aldovra search. Your first test is free. We never charge for jobs, and we don't guarantee interviews.</p></div></div></div>
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Does Aldovra replace my resume?<span class="pm"></span></button><div class="faq-a"><div><p>No. Aldovra adds a skill-verification layer so hiring teams can review assessment-backed information alongside your broader profile.</p></div></div></div>
