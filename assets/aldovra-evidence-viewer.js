@@ -99,7 +99,7 @@
             '<span class="aev-chip' + (flagged.length ? " warn" : "") + '">' + flagged.length + " flagged</span>" +
             (events.length ? '<span class="aev-chip">' + events.length + " events logged</span>" : "") +
           "</div></div>" +
-          (audioUrl ? '<div><div style="font-weight:600;margin-bottom:4px">🎙️ Exam audio</div><audio controls preload="none" src="' + esc(audioUrl) + '"></audio></div>' : "") +
+          (audioUrl ? '<div><div style="font-weight:600;margin-bottom:4px">🎙️ Exam audio <span style="font-weight:400;color:#6b6b75">(press play; the length shows once it starts)</span></div><audio controls preload="none" src="' + esc(audioUrl) + '"></audio></div>' : "") +
           (flagged.length ? '<div class="aev-tools"><button type="button" data-aev="all" aria-pressed="true">All moments</button><button type="button" data-aev="flag" aria-pressed="false">Flagged only</button></div>' : "") +
           '<div class="aev-list">' + (rows || '<div class="aev-empty">No snapshots were saved for this attempt.</div>') + "</div>" +
         "</div>";

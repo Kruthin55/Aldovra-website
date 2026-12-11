@@ -2975,6 +2975,7 @@ function friendlyStartError(e,step){
 const name=(e&&e.name)||"";
 const raw=String((e&&e.message)||"");
 if(step==="camera"){
+if(/picture is black/.test(raw))return raw;
 if(name==="NotAllowedError"||name==="SecurityError"||/denied|not granted|dismissed|not allowed/i.test(raw))
 return "Camera or microphone permission was blocked. Click the camera icon (or the lock icon) at the left of the address bar, choose Allow for Camera and Microphone, reload this page and start again.";
 if(name==="NotFoundError"||name==="OverconstrainedError")
@@ -3046,6 +3047,10 @@ audio:true
 
 $("cameraPreview").srcObject=
 cameraStream;
+
+// 11 Dec 2026: a student's camera gave only black frames for the whole exam (shutter closed or
+// another app holding the camera). Check the picture before the exam starts.
+await aldovraCheckCameraPicture(cameraStream);
 
 step="screen";
 
@@ -4308,5 +4313,32 @@ init();
 <script src="/assets/aldovra-result.js?v=20261202"></script>
 <script src="/assets/aldovra-polish.js?v=20261113"></script>
 <script src="/assets/aldovra-device-note.js?v=20261202c" data-mode="exam" defer></script>
+<script>
+async function aldovraCheckCameraPicture(stream){
+  const v=document.createElement("video");
+  v.muted=true;v.playsInline=true;v.srcObject=stream;
+  try{await v.play();}catch(e){}
+  const c=document.createElement("canvas");c.width=32;c.height=24;
+  const g=c.getContext("2d",{willReadFrequently:true});
+  let ok=false;
+  for(let i=0;i<12&&!ok;i++){
+    await new Promise(r=>setTimeout(r,400));
+    if(!v.videoWidth)continue;
+    try{
+      g.drawImage(v,0,0,32,24);
+      const d=g.getImageData(0,0,32,24).data;
+      let sum=0,sq=0,n=d.length/4;
+      for(let k=0;k<d.length;k+=4){const y=(d[k]*299+d[k+1]*587+d[k+2]*114)/1000;sum+=y;sq+=y*y;}
+      const mean=sum/n,sd=Math.sqrt(Math.max(0,sq/n-mean*mean));
+      if(mean>18&&sd>4)ok=true;
+    }catch(e){ok=true;}
+  }
+  v.srcObject=null;
+  if(!ok){
+    stream.getTracks().forEach(t=>t.stop());
+    throw new Error("Your camera is on but the picture is black. Open the camera cover or press the camera key on your keyboard, close Zoom, Teams, Meet or any other app using the camera, then click Start again.");
+  }
+}
+</script>
 </body>
 </html>
