@@ -1840,14 +1840,16 @@ async function loadEnvironmentVideoReviewQueue() {
       let h = '<article style="padding:18px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);" data-exam-row="' + escapeHtml(r.report_id) + '">';
       h += '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div>';
       h += '<h3 style="margin:0 0 5px;">' + escapeHtml(r.skill) + " · " + escapeHtml(r.score) + "%</h3>";
-      h += '<div style="color:var(--muted);font-size:13px;">' + escapeHtml(r.student_name) + " · " + escapeHtml(r.correct || 0) + "/" + escapeHtml(r.total_questions || 0) + " correct · " + escapeHtml(when) + "</div>";
+      h += '<div style="color:var(--muted);font-size:13px;">' + escapeHtml(r.student_name) + (r.email ? ' · <b style="color:var(--text,inherit)">' + escapeHtml(r.email) + "</b>" : "") + " · " + escapeHtml(r.correct || 0) + "/" + escapeHtml(r.total_questions || 0) + " correct · " + escapeHtml(when) + "</div>";
       h += '<div style="color:var(--muted);font-size:12.5px;margin-top:5px;">' + escapeHtml(r.snapshot_count || 0) + " screenshots · " +
         '<b style="color:' + (r.integrity_events ? "#b91c1c" : "inherit") + '">' + escapeHtml(r.integrity_events || 0) + " integrity events</b></div>";
       if (r.admin_notes) h += '<div style="font-size:12.5px;margin-top:5px;">Note: ' + escapeHtml(r.admin_notes) + "</div>";
       if (r.certificate) h += '<div style="font-size:12.5px;margin-top:5px;">Certificate: <a href="/cert/?' + encodeURIComponent(r.certificate) + '" target="_blank" rel="noopener">' + escapeHtml(r.certificate) + "</a></div>";
+      if (r.mails_sent) h += '<div style="font-size:12.5px;margin-top:5px;color:#15803d;">Emailed ' + escapeHtml(r.mails_sent) + "x · last " + escapeHtml(new Date(r.last_mailed_at).toLocaleString()) + "</div>";
       h += '<div style="margin-top:8px;"><span style="display:inline-flex;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;' + color + '">' + label + "</span></div></div>";
       h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">';
       if (r.timeline_path) h += '<button type="button" class="btn btn-secondary" data-exam-view="' + escapeHtml(r.report_id) + '">View recording</button>';
+      h += '<button type="button" class="btn btn-secondary" data-exam-review="' + escapeHtml(r.report_id) + '" data-approve="mail">Email student</button>';
       if (r.pending) {
         h += '<button type="button" class="btn btn-primary" data-exam-review="' + escapeHtml(r.report_id) + '" data-approve="1">Approve &amp; verify</button>';
         h += '<button type="button" class="btn btn-secondary" data-exam-review="' + escapeHtml(r.report_id) + '" data-approve="0">Reject</button>';
@@ -1863,30 +1865,111 @@ async function loadEnvironmentVideoReviewQueue() {
   }
 }
 
-async function reviewEnvironmentVideoFromQueue(button) {
-  const id = Number(button.dataset.examReview);
-  const approve = button.dataset.approve === "1";
-  let note = null;
-  if (approve) {
-    if (!confirm("Approve this exam? The student's certificate is issued right away.")) return;
-  } else {
-    note = prompt("Why is this exam rejected? The student will see this reason.");
-    if (!note || !note.trim()) return;
-  }
-  button.disabled = true;
-  const { data: res, error } = await db.rpc("admin_review_exam", { p_report_id: id, p_approve: approve, p_note: note });
-  if (error) {
-    alert("Could not save: " + (error.message || error));
-    button.disabled = false;
-    return;
-  }
-  const m = document.getElementById("environmentVideoQueueMessage");
-  const code = res && res.certificate;
-  if (m) m.textContent = approve
-    ? (code ? "Approved. Certificate " + code + " issued and the student was notified." : "Approved and the student was notified. No certificate: this test has no skill linked.")
-    : "Rejected. The student sees your reason.";
-  examReviewFilter = "done";
-  await loadEnvironmentVideoReviewQueue();
+function examMailDraft(row, mode, reason) {
+  const skill = row.skill, name = row.student_name || "there", sc = row.score + "%";
+  const why = reason && reason.trim() ? reason.trim() + "\n\n" : "";
+  if (mode === "approve") return {
+    subject: "Your Aldovra " + skill + " test is approved",
+    body: "Hi " + name + ",\n\nGood news! We reviewed your " + skill + " exam recording (" + sc + ") and approved it. Your " + skill + " skill is now verified by Aldovra.\n\n" + why +
+      "{CERT}\n\nAdd the certificate link to your LinkedIn and resume. Verify two skills and we prepare your resume free.\n\nDashboard: https://aldovra.com/dashboard.html\n\nAll the best,\nTeam Aldovra\nsupport@aldovra.com",
+  };
+  if (mode === "reject") return {
+    subject: "Your Aldovra " + skill + " test: update",
+    body: "Hi " + name + ",\n\nThank you for taking the " + skill + " test (" + sc + "). After reviewing your exam recording we could not approve it this time.\n\n" + (why || "Reason: ") +
+      "You can take the test again from your dashboard (a short wait and the usual fee apply). Reply to this email if you think we got this wrong.\n\nDashboard: https://aldovra.com/dashboard.html\n\nTeam Aldovra\nsupport@aldovra.com",
+  };
+  return {
+    subject: "Update on your Aldovra " + skill + " test",
+    body: "Hi " + name + ",\n\nThis is about your " + skill + " test (" + sc + ").\n\n" + (why || "") + "Reply to this email and we will help.\n\nDashboard: https://aldovra.com/dashboard.html\n\nTeam Aldovra\nsupport@aldovra.com",
+  };
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result).split(",")[1] || "");
+    fr.onerror = () => reject(new Error("Could not read the screenshot"));
+    fr.readAsDataURL(file);
+  });
+}
+
+function openExamMailModal(row, mode) {
+  document.getElementById("examMailModal")?.remove();
+  const titles = { approve: "Approve & verify", reject: "Reject", mail: "Email student" };
+  const wrap = document.createElement("div");
+  wrap.className = "modal-overlay show";
+  wrap.id = "examMailModal";
+  wrap.setAttribute("role", "dialog");
+  const field = "width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;background:var(--surface);color:inherit;";
+  wrap.innerHTML =
+    '<div class="modal" style="max-width:640px;"><div class="modal-header"><div><h2 style="margin:0">' + titles[mode] + " · " + escapeHtml(row.skill) + " " + escapeHtml(row.score) + '%</h2>' +
+    '<p style="margin:4px 0 0">' + escapeHtml(row.student_name) + " · " + (row.email ? escapeHtml(row.email) : "no email found") + '</p></div><button class="close-btn" type="button" data-mm-close aria-label="Close">×</button></div>' +
+    '<div class="modal-body" style="display:grid;gap:12px;">' +
+    '<label>Reason / what we found' + (mode === "reject" ? " (required, the student sees it)" : " (optional, goes into the mail)") + '<textarea id="mmReason" rows="3" style="' + field + '" placeholder="Example: your camera was black during the test, so we could not see you."></textarea></label>' +
+    '<label>Screenshot (optional, attached to the mail)<input id="mmFile" type="file" accept="image/png,image/jpeg,image/webp" style="' + field + '"></label>' +
+    '<label style="display:flex;gap:8px;align-items:center;"><input id="mmSend" type="checkbox" ' + (row.email ? "checked" : "disabled") + "> Send this email to the student</label>" +
+    '<label>Subject<input id="mmSubject" type="text" style="' + field + '"></label>' +
+    '<label>Message<textarea id="mmBody" rows="11" style="' + field + '"></textarea></label>' +
+    '<div id="mmMsg" style="font-size:13px;color:var(--muted)"></div></div>' +
+    '<div class="modal-footer"><button class="btn btn-secondary" type="button" data-mm-close>Cancel</button><button class="btn btn-primary" id="mmGo" type="button">' +
+    (mode === "mail" ? "Send email" : mode === "approve" ? "Approve &amp; send" : "Reject &amp; send") + "</button></div></div>";
+  document.body.appendChild(wrap);
+  const $ = (id) => wrap.querySelector("#" + id);
+  let edited = false;
+  const fill = () => { const d = examMailDraft(row, mode, $("mmReason").value); $("mmSubject").value = d.subject; if (!edited) $("mmBody").value = d.body; };
+  fill();
+  $("mmBody").addEventListener("input", () => { edited = true; });
+  $("mmReason").addEventListener("input", fill);
+  wrap.addEventListener("click", (e) => { if (e.target === wrap || e.target.closest("[data-mm-close]")) wrap.remove(); });
+  $("mmGo").addEventListener("click", async () => {
+    const reason = $("mmReason").value.trim();
+    const msg = $("mmMsg"), btn = $("mmGo");
+    if (mode === "reject" && !reason) { msg.textContent = "Please write the reason first."; return; }
+    btn.disabled = true;
+    const out = [];
+    let cert = null;
+    try {
+      if (mode !== "mail") {
+        const { data: res, error } = await db.rpc("admin_review_exam", { p_report_id: Number(row.report_id), p_approve: mode === "approve", p_note: reason || null });
+        if (error) throw new Error("Could not save the review: " + (error.message || error));
+        cert = res && res.certificate;
+        out.push(mode === "approve" ? (cert ? "Approved, certificate " + cert + " issued." : "Approved (no certificate: no skill linked).") : "Rejected.");
+      }
+      if ($("mmSend").checked) {
+        const certLine = cert ? "Your certificate: https://aldovra.com/cert/?" + cert : "";
+        const body = $("mmBody").value.replace("{CERT}", certLine).replace(/\n{3,}/g, "\n\n");
+        const subject = $("mmSubject").value.trim();
+        const file = $("mmFile").files[0];
+        const payload = { report_id: Number(row.report_id), subject, message: body };
+        if (file) payload.attachment = { type: file.type, content: await fileToBase64(file) };
+        const { data: mres, error: merr } = await db.functions.invoke("send-review-email", { body: payload });
+        if (merr) throw new Error("Mail failed: " + (merr.message || merr));
+        if (mres && mres.sent) out.push("Email sent to " + mres.email + (file ? " with the screenshot." : "."));
+        else if (mres && mres.skipped) {
+          window.open("mailto:" + encodeURIComponent(mres.email) + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body), "_blank");
+          out.push("Mail service key is not added yet, so your mail app opened with the draft" + (file ? " (attach the screenshot yourself)." : "."));
+        } else throw new Error((mres && mres.error) || "Mail failed");
+      }
+      wrap.remove();
+      const m = document.getElementById("environmentVideoQueueMessage");
+      if (m) m.textContent = out.join(" ");
+      if (mode !== "mail") examReviewFilter = "done";
+      await loadEnvironmentVideoReviewQueue();
+      if (m) m.textContent = out.join(" ");
+    } catch (err) {
+      msg.style.color = "#b91c1c";
+      msg.textContent = (out.length ? out.join(" ") + " " : "") + (err.message || err);
+      btn.disabled = false;
+    }
+  });
+}
+
+function reviewEnvironmentVideoFromQueue(button) {
+  const list = document.getElementById("environmentVideoQueueList");
+  const row = (list._rows || []).find((r) => String(r.report_id) === button.dataset.examReview);
+  if (!row) return;
+  const a = button.dataset.approve;
+  openExamMailModal(row, a === "1" ? "approve" : a === "0" ? "reject" : "mail");
 }
 
 document.getElementById("refreshEnvironmentVideoQueueBtn")?.addEventListener("click", loadEnvironmentVideoReviewQueue);
