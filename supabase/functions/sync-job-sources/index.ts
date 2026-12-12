@@ -1025,7 +1025,7 @@ Deno.serve(async (req: Request) => {
   // Fast, non-mutating probe used to verify cron-secret authentication without running a full sync.
   if (action === "health_check") {
     if (!isCron) return json({ error: "Cron authentication required" }, 401);
-    return json({ success: true, auth: "cron", function_version: 102 });
+    return json({ success: true, auth: "cron", function_version: 103 });
   }
   // The cron secret is reserved for scheduled sync only; source mutations require a real admin session.
   if (isCron && ["validate_source", "save_source", "set_enabled"].includes(action)) {
@@ -1103,7 +1103,7 @@ Deno.serve(async (req: Request) => {
     const ai = indiaFirstCompanies.has(String(a.company_name ?? "").toLowerCase()) ? 1 : 0;
     const bi = indiaFirstCompanies.has(String(b.company_name ?? "").toLowerCase()) ? 1 : 0;
     return bi - ai || String(a.company_name ?? "").localeCompare(String(b.company_name ?? ""));
-  }).slice(0, 5);
+  }).slice(0, 3); // 3 per call keeps one invocation inside the CPU limit; every source still runs several times a day.
   const { data: skills, error: skillsError } = await admin.from("skills").select("id,name").limit(1000);
   if (skillsError) return json({ error: "Could not load skill catalogue" }, 500);
   const skillRows = (skills ?? []).filter((s: any) => String(s.name ?? "").trim().length >= 2);
@@ -1298,8 +1298,16 @@ Deno.serve(async (req: Request) => {
       }
       let sourceCount = 0;
       let sourceFailureCount = 0;
+      // normalize() runs many regexes over the full description, so parse each feed row only once. Calling it
+      // inside the sort comparator pushed big boards over the function's CPU limit (HTTP 546, 12 Dec 2026).
+      const parsedRows = new Map<any, any>();
+      const parsed = (raw: any) => {
+        let job = parsedRows.get(raw);
+        if (!job) { job = normalize(source, raw); parsedRows.set(raw, job); }
+        return job;
+      };
       const indiaPriority = (raw: any) => {
-        const job = normalize(source, raw);
+        const job = parsed(raw);
         const loc = String(job.location || "").toLowerCase();
         if (/hyderabad|secunderabad|telangana/.test(loc)) return 120;
         if (/bengaluru|bangalore/.test(loc)) return 110;
@@ -1309,21 +1317,19 @@ Deno.serve(async (req: Request) => {
         return 10;
       };
       sourceFetchedCount = rows.length;
-      const sourceNotIndiaCount = source.provider === "smartrecruiters" ? 0 : rows.filter((raw: any) => !isIndiaEligibleJob(normalize(source, raw))).length;
+      const sourceNotIndiaCount = source.provider === "smartrecruiters" ? 0 : rows.filter((raw: any) => !isIndiaEligibleJob(parsed(raw))).length;
       const sourceAshbyUnlistedCount = source.provider === "ashby" ? rows.filter((raw: any) => raw?.isListed === false).length : 0;
       if (sourceNotIndiaCount) sourceSkipReasons.not_india_before_processing = sourceNotIndiaCount;
       if (sourceAshbyUnlistedCount) sourceSkipReasons.ashby_unlisted = sourceAshbyUnlistedCount;
       const candidateRows = rows
         .filter((raw: any) => source.provider !== "ashby" || raw?.isListed !== false)
-        .filter((raw: any) => source.provider === "smartrecruiters" || isIndiaEligibleJob(normalize(source, raw)))
+        .filter((raw: any) => source.provider === "smartrecruiters" || isIndiaEligibleJob(parsed(raw)))
         .filter((raw: any) => source.provider !== "himalayas" || isHimalayasIndiaEligible(raw))
-        .sort((a: any, b: any) => {
-          // Prefer clearly entry-level/graduate/intern titles before general postings;
-          // keep the existing India location priority as the secondary ordering.
-          const aFresherTitle = isFresherEligibleJob({ title: normalize(source, a).title, description: "" }) ? 1 : 0;
-          const bFresherTitle = isFresherEligibleJob({ title: normalize(source, b).title, description: "" }) ? 1 : 0;
-          return bFresherTitle - aFresherTitle || indiaPriority(b) - indiaPriority(a);
-        });
+        // Prefer clearly entry-level/graduate/intern titles before general postings;
+        // keep the existing India location priority as the secondary ordering.
+        .map((raw: any) => ({ raw, early: isFresherEligibleJob({ title: parsed(raw).title, description: "" }) ? 1 : 0, place: indiaPriority(raw) }))
+        .sort((a: any, b: any) => b.early - a.early || b.place - a.place)
+        .map((x: any) => x.raw);
       sourceCandidateCount = candidateRows.length;
       // Keep SmartRecruiters detail lookups bounded. Rotate through candidate rows so
       // each scheduled run continues after the previous batch instead of repeating the first 15.
@@ -1486,5 +1492,5 @@ Deno.serve(async (req: Request) => {
       }).eq("id", source.id);
     }
   }
-  return json({ success: errors.length === 0, function_version: 102, sources_checked: checked, imported, skipped, deactivated, source_results: sourceResults, errors });
+  return json({ success: errors.length === 0, function_version: 103, sources_checked: checked, imported, skipped, deactivated, source_results: sourceResults, errors });
 });

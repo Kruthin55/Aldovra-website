@@ -84,7 +84,8 @@ function apiCheckUrl(job: any): string | null {
   } catch { /* fall back to the page check */ }
   return null;
 }
-async function apiVerdict(apiUrl: string): Promise<"live" | "closed" | "unknown"> {
+type Verdict = "live" | "closed" | "unknown" | "rate_limited";
+async function apiVerdict(apiUrl: string): Promise<Verdict> {
   try {
     const response = await fetch(apiUrl, {
       headers: { "Accept": "application/json", "Accept-Language": "en-US", "User-Agent": "AldovraJobLinkCheck/2.0 (+https://aldovra.com)" },
@@ -104,7 +105,7 @@ async function apiVerdict(apiUrl: string): Promise<"live" | "closed" | "unknown"
       const text = await response.text().catch(() => "");
       return /"errorCode"\s*:\s*"S22"/.test(text) ? "closed" : "unknown";
     }
-    if (!response.ok) { try { await response.body?.cancel(); } catch {} return "unknown"; }
+    if (!response.ok) { try { await response.body?.cancel(); } catch {} return response.status === 429 ? "rate_limited" : "unknown"; }
     const body = await response.json().catch(() => null);
     // SmartRecruiters keeps unpublished postings readable but flags them inactive.
     if (body && body.active === false) return "closed";
@@ -114,12 +115,20 @@ async function apiVerdict(apiUrl: string): Promise<"live" | "closed" | "unknown"
   }
 }
 const FEED_VERIFIED_BOARDS = new Set(["wipro", "hcltech", "capgemini", "ey", "firstsource"]);
-async function checkOne(admin: ReturnType<typeof createClient>, job: any, closeAllowed: (provider: string) => boolean, apiResult?: "live" | "closed" | "unknown") {
+async function checkOne(admin: ReturnType<typeof createClient>, job: any, closeAllowed: (provider: string) => boolean, apiResult?: Verdict) {
   const now = new Date().toISOString();
   const apiUrl = apiCheckUrl(job);
   if (apiUrl) {
     let verdict = apiResult ?? await apiVerdict(apiUrl);
     if (verdict === "closed" && !closeAllowed(job.source_provider)) verdict = "unknown";
+    if (verdict === "rate_limited") {
+      // The employer asked us to slow down. A page fetch would only add load (Workday pages always answer 200),
+      // so retry in about 2 hours: the queue picks up rows checked more than 12 hours ago.
+      await admin.from("opportunities").update({
+        application_checked_at: new Date(Date.now() - 10 * 60 * 60 * 1000).toISOString(), application_check_status: "rate_limited",
+      }).eq("id", job.id);
+      return { id: job.id, result: "rate_limited" };
+    }
     if (verdict === "live") {
       await admin.from("opportunities").update({
         application_checked_at: now, application_check_status: "available", application_check_failures: 0,
@@ -228,13 +237,21 @@ Deno.serve(async (req: Request) => {
   if (error) return json({ error: "Could not load jobs for link checks" }, 500);
   const queue = jobs || [];
   // Phase 1: ask employer APIs first, without writing anything.
-  const apiVerdicts = new Map<string, "live" | "closed" | "unknown">();
+  const apiVerdicts = new Map<string, Verdict>();
   const apiJobs = queue.filter((job: any) => apiCheckUrl(job));
-  for (let i = 0; i < apiJobs.length; i += 10) {
-    const batch = apiJobs.slice(i, i + 10);
-    const verdicts = await Promise.all(batch.map((job: any) => apiVerdict(apiCheckUrl(job) as string)));
-    batch.forEach((job: any, k: number) => apiVerdicts.set(job.id, verdicts[k]));
-  }
+  // Workday rate-limits bursts, so its postings are asked 3 at a time with a short pause; other providers 10 at a time.
+  const askAll = async (list: any[], size: number, pauseMs: number) => {
+    for (let i = 0; i < list.length; i += size) {
+      const batch = list.slice(i, i + size);
+      const verdicts = await Promise.all(batch.map((job: any) => apiVerdict(apiCheckUrl(job) as string)));
+      batch.forEach((job: any, k: number) => apiVerdicts.set(job.id, verdicts[k]));
+      if (pauseMs && i + size < list.length) await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    }
+  };
+  await Promise.all([
+    askAll(apiJobs.filter((job: any) => job.source_provider === "workday"), 3, 400),
+    askAll(apiJobs.filter((job: any) => job.source_provider !== "workday"), 10, 0),
+  ]);
   // Circuit breaker: if most of one provider's postings suddenly look closed,
   // assume the API changed and close nothing for that provider this run.
   const tally: Record<string, { closed: number; total: number }> = {};
