@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://aldovra.com/</loc><priority>1.0</priority></url>
-  <url><loc>https://aldovra.com/jobs/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://aldovra.com/jobs/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://aldovra.com/about.html</loc><priority>0.7</priority></url>
   <url><loc>https://aldovra.com/before-you-begin.html</loc><priority>0.7</priority></url>
   <url><loc>https://aldovra.com/assessment-pricing.html</loc><priority>0.7</priority></url>
@@ -13,87 +13,86 @@
   <url><loc>https://aldovra.com/privacy.html</loc><priority>0.3</priority></url>
   <url><loc>https://aldovra.com/refund.html</loc><priority>0.3</priority></url>
   <url><loc>https://aldovra.com/shipping.html</loc><priority>0.3</priority></url>
-  <url><loc>https://aldovra.com/jobs/hyderabad/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/bengaluru/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/chennai/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/pune/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/mumbai/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/delhi-ncr/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/kolkata/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/remote/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/internships/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/non-tech-it/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/software-developer/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/data-science-ai/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/data-analyst/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/qa-testing/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/cloud-devops/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/core-engineering/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/finance-accounting/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/business-operations/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/sales-marketing/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/today/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/hyderabad/internships/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/hyderabad/software-developer/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/hyderabad/data-analyst/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/hyderabad/business-operations/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/bengaluru/internships/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/bengaluru/software-developer/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/bengaluru/cloud-devops/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/bengaluru/finance-accounting/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/bengaluru/business-operations/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/chennai/finance-accounting/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/chennai/business-operations/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/pune/internships/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/pune/non-tech-it/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/pune/software-developer/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/pune/finance-accounting/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/pune/business-operations/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/mumbai/internships/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/mumbai/data-analyst/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/mumbai/finance-accounting/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/mumbai/business-operations/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/delhi-ncr/internships/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/delhi-ncr/software-developer/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/delhi-ncr/finance-accounting/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/delhi-ncr/business-operations/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/delhi-ncr/sales-marketing/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/kolkata/business-operations/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/remote/internships/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/remote/finance-accounting/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/remote/business-operations/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/remote/sales-marketing/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/cognizant/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/wipro/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/hcltech/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/amazon/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/ey/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/labcorp/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/maersk/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/firstsource/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/micron/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/state-street/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/flex/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/s-p-global/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/wells-fargo/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/capgemini/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/pwc/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/ge-vernova/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/caterpillar/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/airbus/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/hitachi/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/paytm/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/deutsche-bank/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/novartis/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/nielseniq/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/3m/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aldovra.com/jobs/company/ahead/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/hyderabad/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/bengaluru/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/chennai/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/pune/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/mumbai/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/delhi-ncr/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/kolkata/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/remote/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/internships/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/non-tech-it/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/software-developer/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/data-science-ai/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/data-analyst/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/qa-testing/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/cloud-devops/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/core-engineering/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/finance-accounting/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/business-operations/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/sales-marketing/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/today/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/hyderabad/internships/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/hyderabad/software-developer/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/hyderabad/data-analyst/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/hyderabad/business-operations/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/bengaluru/internships/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/bengaluru/software-developer/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/bengaluru/cloud-devops/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/bengaluru/finance-accounting/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/bengaluru/business-operations/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/chennai/finance-accounting/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/chennai/business-operations/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/pune/internships/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/pune/non-tech-it/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/pune/software-developer/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/pune/finance-accounting/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/pune/business-operations/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/mumbai/internships/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/mumbai/data-analyst/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/mumbai/finance-accounting/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/mumbai/business-operations/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/delhi-ncr/internships/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/delhi-ncr/software-developer/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/delhi-ncr/finance-accounting/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/delhi-ncr/business-operations/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/delhi-ncr/sales-marketing/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/kolkata/business-operations/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/remote/internships/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/remote/finance-accounting/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/remote/business-operations/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/remote/sales-marketing/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/cognizant/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/wipro/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/hcltech/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/amazon/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/ey/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/labcorp/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/maersk/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/firstsource/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/micron/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/state-street/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/flex/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/s-p-global/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/wells-fargo/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/capgemini/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/pwc/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/ge-vernova/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/caterpillar/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/airbus/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/hitachi/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/paytm/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/deutsche-bank/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/novartis/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/nielseniq/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/3m/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aldovra.com/jobs/company/ahead/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://aldovra.com/job/infrastructure-impl-engineer-cognizant-kolkata-d4c42c4e/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/systems-engineer-cognizant-bengaluru-6cffc3c6/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/service-desk-analyst-l1-wipro-pune-a268bc0f/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/technology-analyst-trainee-apprentice-fiserv-delhi-ncr-dae86ae8/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/campus-advanced-beginner-hcltech-fa62d4d2/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
-  <url><loc>https://aldovra.com/job/summer-2027-intern-technical-support-salesforce-bengaluru-046646e8/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/system-development-engineer-salesforce-aws-developer-amazon-shipping-amazon-hyde-d11e21ba/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/campus-beginner-hcltech-623ce9ba/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/jr-executive-accounts-payable-cognizant-chennai-23b2aa69/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
@@ -106,6 +105,7 @@
   <url><loc>https://aldovra.com/job/production-agent-l1-wipro-pune-ae63ca94/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/production-agent-l1-wipro-bengaluru-8342ce6d/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/industrial-trainee-sat-national-sat-tcf-capital-and-debt-advisory-mumbai-ey-mumb-9faaee2b/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
+  <url><loc>https://aldovra.com/job/analyst-tax-national-tax-itts-advisory-mumbai-ey-mumbai-9f9897e2/</loc><lastmod>2026-12-12</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/visual-design-intern-spark-academia-00ae7b5e/</loc><lastmod>2026-12-11</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/apprentice-engineer-electrical-usv-mumbai-813e157c/</loc><lastmod>2026-12-11</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/informed-consent-codification-associate-labcorp-bengaluru-e98616f8/</loc><lastmod>2026-12-11</lastmod><priority>0.6</priority></url>
@@ -176,7 +176,6 @@
   <url><loc>https://aldovra.com/job/associate-ai-data-scientist-private-markets-blackrock-bengaluru-33d346f7/</loc><lastmod>2026-12-10</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/design-evaluation-engineer-analog-devices-hyderabad-ad02e660/</loc><lastmod>2026-12-10</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/business-development-executive-sales-assistant-tide-hyderabad-45d3f205/</loc><lastmod>2026-12-10</lastmod><priority>0.6</priority></url>
-  <url><loc>https://aldovra.com/job/associate-software-engineer-it-flex-chennai-dab1f3f0/</loc><lastmod>2026-12-10</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/people-support-associate-recruitment-coordination-stripe-bengaluru-567ea081/</loc><lastmod>2026-12-10</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/testing-associate-accessibility-trust-privacy-accessibility-accessibility-access-ce1a242e/</loc><lastmod>2026-12-10</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/security-compliance-engineer-zinnov-bengaluru-c7e026dc/</loc><lastmod>2026-12-10</lastmod><priority>0.6</priority></url>
@@ -666,7 +665,6 @@
   <url><loc>https://aldovra.com/job/r-d-engineer-control-development-india-development-centre-hitachi-chennai-b775fa41/</loc><lastmod>2026-11-16</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/orm-executive-fresher-repindia-mumbai-fd2c90e8/</loc><lastmod>2026-11-16</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/customer-service-associate-fresher-skytech-aviation-services-pvt-ltd-c828691a/</loc><lastmod>2026-11-16</lastmod><priority>0.6</priority></url>
-  <url><loc>https://aldovra.com/job/intern-maintenance-engineering-services-airbus-bengaluru-a7b8e7cb/</loc><lastmod>2026-11-16</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/android-hal-camera-domain-engineer-intel-bengaluru-38b6848a/</loc><lastmod>2026-11-16</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/technical-consultant-data-ahead-delhi-ncr-1969c45d/</loc><lastmod>2026-11-16</lastmod><priority>0.6</priority></url>
   <url><loc>https://aldovra.com/job/central-operations-support-executive-brazil-in-external-fulfillment-amazon-remot-522cfb8b/</loc><lastmod>2026-11-16</lastmod><priority>0.6</priority></url>
