@@ -17,6 +17,10 @@ const CLOSED_PATTERNS = [
   /the requisition (?:is|has been) closed/i,
   /job posting has expired/i,
   /this job posting is no longer active/i,
+  // 14 Dec 2026: EY's SuccessFactors page says "The Job is no longer available." and Capgemini's "Sorry, this position
+  // has been filled." while the job stays in their sitemaps, so these boards are page-checked now.
+  /the job is no longer available/i,
+  /this (?:job|position|role|vacancy|posting) is no longer (?:available|open|active)/i,
 ];
 function safePublicUrl(value: string) {
   try {
@@ -31,7 +35,7 @@ function safePublicUrl(value: string) {
     return true;
   } catch { return false; }
 }
-async function readLimited(response: Response, maxBytes = 120000) {
+async function readLimited(response: Response, maxBytes = 300000) {
   if (!response.body) return "";
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -114,7 +118,9 @@ async function apiVerdict(apiUrl: string): Promise<Verdict> {
     return "unknown";
   }
 }
-const FEED_VERIFIED_BOARDS = new Set(["wipro", "hcltech", "capgemini", "ey", "firstsource"]);
+// 14 Dec 2026: emptied. EY and Capgemini keep filled jobs in their sitemaps (the page says the job is closed), so a
+// sitemap snapshot is not proof that a job is open; every SuccessFactors board is page-checked now.
+const FEED_VERIFIED_BOARDS = new Set<string>([]);
 async function checkOne(admin: ReturnType<typeof createClient>, job: any, closeAllowed: (provider: string) => boolean, apiResult?: Verdict) {
   const now = new Date().toISOString();
   const apiUrl = apiCheckUrl(job);
@@ -167,7 +173,7 @@ async function checkOne(admin: ReturnType<typeof createClient>, job: any, closeA
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; AldovraJobLinkCheck/1.0; +https://aldovra.com)",
         "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
-        "Range": "bytes=0-119999",
+        "Range": "bytes=0-299999",
       },
       signal: AbortSignal.timeout(9000),
     });
@@ -190,7 +196,8 @@ async function checkOne(admin: ReturnType<typeof createClient>, job: any, closeA
   if (closed) {
     const previousFailures = Number(job.application_check_failures || 0);
     const nextFailures = Math.min(previousFailures + 1, 10);
-    const shouldDeactivate = previousFailures >= 1;
+    // A page that itself says the job is closed is hidden at once; a bare 404/410 needs a second miss (14 Dec 2026).
+    const shouldDeactivate = Boolean(marker) || previousFailures >= 1;
     const update: Record<string, unknown> = {
       application_checked_at: now,
       application_check_status: status === 404 || status === 410 ? "suspect_http_" + status : marker,
