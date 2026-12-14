@@ -118,9 +118,10 @@ async function apiVerdict(apiUrl: string): Promise<Verdict> {
     return "unknown";
   }
 }
-// 14 Dec 2026: emptied. EY and Capgemini keep filled jobs in their sitemaps (the page says the job is closed), so a
-// sitemap snapshot is not proof that a job is open; every SuccessFactors board is page-checked now.
-const FEED_VERIFIED_BOARDS = new Set<string>([]);
+// 14 Dec 2026: EY, Capgemini and Firstsource keep filled jobs in their sitemaps (the page says the job is closed), so they
+// are page-checked now. Wipro and HCLTech answer this checker with 403 (a page probe from the database found their visible
+// jobs open, with no closed text), so they stay sitemap-verified: a 403 would only hide live jobs.
+const FEED_VERIFIED_BOARDS = new Set(["wipro", "hcltech"]);
 async function checkOne(admin: ReturnType<typeof createClient>, job: any, closeAllowed: (provider: string) => boolean, apiResult?: Verdict) {
   const now = new Date().toISOString();
   const apiUrl = apiCheckUrl(job);

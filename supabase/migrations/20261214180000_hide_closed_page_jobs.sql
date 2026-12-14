@@ -41,3 +41,10 @@ alter view public.student_active_opportunities set (security_invoker = true);
 update public.opportunities
 set application_checked_at = null
 where active and source_provider = 'official_careers' and application_check_status = 'feed_verified';
+
+-- Follow-up (applied live as restore_wipro_hcl_feed_verified): Wipro and HCLTech answer check-job-links with 403, which
+-- hid their open jobs for one run, so they stay feed-verified.
+update public.opportunities
+set application_check_status = 'feed_verified', application_checked_at = now(), application_check_failures = 0
+where active and source_provider = 'official_careers' and source_board_token in ('wipro', 'hcltech')
+  and application_check_status = 'blocked_or_auth_required_403';
