@@ -78,5 +78,9 @@ window.ALD_COMPANY_DOMAINS = {
   "unilever": "unilever.com", "vahan": "vahan.co", "visa": "visa.com", "wabtec": "wabteccorp.com",
   "wells fargo": "wellsfargo.com", "western digital": "westerndigital.com", "wipro": "wipro.com",
   "workday": "workday.com", "yugabyte": "yugabyte.com", "zenoti": "zenoti.com", "zeta": "zeta.tech",
-  "zinnov": "zinnov.com", "zscaler": "zscaler.com", "zuora": "zuora.com"
+  "zinnov": "zinnov.com", "zscaler": "zscaler.com", "zuora": "zuora.com",
+  /* 14 Dec 2026 boards */
+  "karya": "karya.in", "stable money": "stablemoney.in", "celonis": "celonis.com", "nium": "nium.com",
+  "tower research capital": "tower-research.com", "acceldata": "acceldata.io", "alphagrep": "alphagrep.com",
+  "bureau": "bureau.id", "fourkites": "fourkites.com", "valgenesis": "valgenesis.com"
 };
