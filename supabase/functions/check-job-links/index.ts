@@ -231,6 +231,9 @@ Deno.serve(async (req: Request) => {
   const { data: jobs, error } = await admin.from("opportunities")
     .select("id,title,application_url,source_url,application_check_failures,application_checked_at,source_provider,source_board_token,source_external_id")
     .eq("active", true)
+    // 14 Dec 2026: Workday postings are checked from the database instead (workday_fetch_queue, cron
+    // aldovra-workday-fetch), because Workday answers these edge-function IPs with HTTP 429.
+    .neq("source_provider", "workday")
     .or("application_checked_at.is.null,application_checked_at.lt." + cutoff)
     .order("application_checked_at", { ascending: true, nullsFirst: true })
     .limit(BATCH);

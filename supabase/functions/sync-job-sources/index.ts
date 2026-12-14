@@ -314,7 +314,6 @@ const INDIA_PLACE_RE = /\b(india|bengaluru|bangalore|hyderabad|secunderabad|pune
 const WORKDAY_QUERIES = ["intern", "graduate", "trainee", "fresher", "entry level", "associate", "junior", "apprentice", "analyst", "engineer"];
 const WORKDAY_QUERIES_PER_RUN = 3;
 const WORKDAY_PAGES_PER_QUERY = 3;
-const WORKDAY_DETAILS_PER_RUN = 24;
 
 function parseWorkdayToken(token: string) {
   const m = String(token).match(/^([A-Za-z0-9-]+)__(wd\d{1,3})__([A-Za-z0-9_-]+)$/);
@@ -358,7 +357,7 @@ function findWorkdayIndiaFacets(facets: any[]): Record<string, string[]> | null 
   const best = params.sort((a, b) => cityMatches[b].length - cityMatches[a].length)[0];
   return { [best]: cityMatches[best].slice(0, 50) };
 }
-async function fetchWorkdayJobs(token: string, cursor: string | null): Promise<{ rows: any[]; nextCursor: string; diagnostics: string }> {
+async function fetchWorkdayJobs(token: string, cursor: string | null, admin?: any): Promise<{ rows: any[]; nextCursor: string; diagnostics: string }> {
   const wd = parseWorkdayToken(token);
   const first = await workdaySearch(wd.base, { appliedFacets: {}, limit: 1, offset: 0, searchText: "" });
   const indiaFacets = findWorkdayIndiaFacets(first?.facets || []);
@@ -389,34 +388,53 @@ async function fetchWorkdayJobs(token: string, cursor: string | null): Promise<{
   }
   // Only fetch details for titles that could plausibly be early-career roles.
   const candidates = [...postings.values()]
-    .filter((p: any) => classifyExperience({ title: String(p?.title || ""), description: "" }, { titleOnly: true }) !== null)
-    .slice(0, WORKDAY_DETAILS_PER_RUN);
-  const rows: any[] = [];
-  for (let i = 0; i < candidates.length; i += 6) {
-    const batch = candidates.slice(i, i + 6);
-    const details = await Promise.all(batch.map(async (posting: any) => {
-      try {
-        const response = await fetch(wd.base + posting.externalPath, {
-          headers: { "Accept": "application/json", "Accept-Language": "en-US", "User-Agent": "AldovraJobDiscovery/1.0" },
-          signal: AbortSignal.timeout(12000),
-        });
-        if (!response.ok) return null;
-        const detail = await response.json();
-        return { ...detail, _tenant: wd.tenant, _externalPath: posting.externalPath, _locationsText: posting.locationsText };
-      } catch { return null; }
-    }));
-    rows.push(...details.filter(Boolean));
+    .filter((p: any) => classifyExperience({ title: String(p?.title || ""), description: "" }, { titleOnly: true }) !== null);
+  const facetLabel = "facet=" + (indiaFacets ? Object.keys(indiaFacets)[0] : "none") + " postings=" + postings.size + " candidates=" + candidates.length;
+  const nextCursor = String((start + WORKDAY_QUERIES_PER_RUN) % WORKDAY_QUERIES.length);
+  if (admin) {
+    // 14 Dec 2026: Workday answers detail requests from the shared edge-function IPs with HTTP 429, so 78 of 94 boards
+    // imported nothing ("details=0"). Details are now fetched from the database (workday_fetch_queue, sent by the
+    // aldovra-workday-fetch cron a few per employer at a time). This run hands over its postings and imports the
+    // details fetched since the board's last sync. Postings already imported are not fetched again.
+    const { data, error } = await admin.rpc("workday_queue_postings", {
+      p_board_token: token,
+      p_postings: candidates.map((p: any) => ({ path: String(p.externalPath), url: wd.base + String(p.externalPath), title: String(p?.title || ""), locations: String(p?.locationsText || "") })),
+    });
+    if (error) throw new Error("Workday queue failed: " + String(error.message || "").slice(0, 120));
+    const fetched = Array.isArray(data?.details) ? data.details : [];
+    const rows = fetched
+      .filter((d: any) => d?.detail?.jobPostingInfo)
+      .map((d: any) => ({ ...d.detail, _tenant: wd.tenant, _externalPath: d.path, _locationsText: d.locations }));
+    return {
+      rows, nextCursor,
+      diagnostics: facetLabel + " known=" + Number(data?.kept_alive || 0) + " queued=" + Number(data?.queued || 0) + " waiting=" + Number(data?.waiting || 0) + " details=" + rows.length,
+    };
   }
-  return {
-    rows,
-    nextCursor: String((start + WORKDAY_QUERIES_PER_RUN) % WORKDAY_QUERIES.length),
-    diagnostics: "facet=" + (indiaFacets ? Object.keys(indiaFacets)[0] : "none") + " postings=" + postings.size + " candidates=" + candidates.length + " details=" + rows.length,
-  };
+  // Without a database handle (validating a new board) fetch a few details directly.
+  const rows: any[] = [];
+  const sample = candidates.slice(0, 6);
+  const details = await Promise.all(sample.map(async (posting: any) => {
+    try {
+      const response = await fetch(wd.base + posting.externalPath, {
+        headers: { "Accept": "application/json", "Accept-Language": "en-US", "User-Agent": "AldovraJobDiscovery/1.0" },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!response.ok) return null;
+      const detail = await response.json();
+      return { ...detail, _tenant: wd.tenant, _externalPath: posting.externalPath, _locationsText: posting.locationsText };
+    } catch { return null; }
+  }));
+  rows.push(...details.filter(Boolean));
+  return { rows, nextCursor, diagnostics: facetLabel + " details=" + rows.length };
 }
 
 /* ---------------- Aggregator APIs (activate when keys exist) ---------------- */
 const AGGREGATOR_QUERIES = ["fresher", "graduate trainee", "internship", "entry level", "junior developer", "trainee engineer", "associate software engineer", "campus hiring", "junior data analyst", "intern software"];
 const AGGREGATOR_QUERIES_PER_RUN = 3;
+// 14 Dec 2026: Jooble gets wider fresher searches (non-tech and BPO roles too) and two pages each, because one page of
+// ten tech-only searches re-found too few listings (rows not seen again for 4 days are hidden from students).
+const JOOBLE_QUERIES = [...AGGREGATOR_QUERIES, "fresher customer support", "fresher sales executive", "fresher accountant", "fresher hr recruiter", "fresher marketing", "graduate engineer trainee", "management trainee", "fresher bpo voice process"];
+const JOOBLE_PAGES_PER_QUERY = 2;
 async function fetchAdzunaJobs(cursor: string | null): Promise<{ rows: any[]; nextCursor: string; skippedReason?: string }> {
   const appId = Deno.env.get("ADZUNA_APP_ID");
   const appKey = Deno.env.get("ADZUNA_APP_KEY");
@@ -444,22 +462,26 @@ async function fetchJoobleJobs(cursor: string | null): Promise<{ rows: any[]; ne
   const key = Deno.env.get("JOOBLE_API_KEY");
   if (!key) return { rows: [], nextCursor: String(cursor || "0"), skippedReason: "awaiting JOOBLE_API_KEY secret" };
   let start = Number.parseInt(String(cursor || "0"), 10);
-  if (!Number.isSafeInteger(start) || start < 0 || start >= AGGREGATOR_QUERIES.length) start = 0;
+  if (!Number.isSafeInteger(start) || start < 0 || start >= JOOBLE_QUERIES.length) start = 0;
   const rows: any[] = [];
   for (let i = 0; i < AGGREGATOR_QUERIES_PER_RUN; i++) {
-    const query = AGGREGATOR_QUERIES[(start + i) % AGGREGATOR_QUERIES.length];
-    // Keys requested on in.jooble.org only work on the India host (jooble.org answers 403), 19 Nov 2026.
-    const response = await fetch("https://in.jooble.org/api/" + encodeURIComponent(key), {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "AldovraJobDiscovery/1.0" },
-      body: JSON.stringify({ keywords: query, location: "India", page: "1" }),
-      signal: AbortSignal.timeout(12000),
-    });
-    if (!response.ok) throw new Error("Jooble returned HTTP " + response.status);
-    const payload = await response.json();
-    rows.push(...(Array.isArray(payload?.jobs) ? payload.jobs : []));
+    const query = JOOBLE_QUERIES[(start + i) % JOOBLE_QUERIES.length];
+    for (let page = 1; page <= JOOBLE_PAGES_PER_QUERY; page++) {
+      // Keys requested on in.jooble.org only work on the India host (jooble.org answers 403), 19 Nov 2026.
+      const response = await fetch("https://in.jooble.org/api/" + encodeURIComponent(key), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "AldovraJobDiscovery/1.0" },
+        body: JSON.stringify({ keywords: query, location: "India", page: String(page) }),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!response.ok) { if (page > 1) break; throw new Error("Jooble returned HTTP " + response.status); }
+      const payload = await response.json();
+      const list = Array.isArray(payload?.jobs) ? payload.jobs : [];
+      rows.push(...list);
+      if (list.length < 10) break;
+    }
   }
-  return { rows, nextCursor: String((start + AGGREGATOR_QUERIES_PER_RUN) % AGGREGATOR_QUERIES.length) };
+  return { rows, nextCursor: String((start + AGGREGATOR_QUERIES_PER_RUN) % JOOBLE_QUERIES.length) };
 }
 function formatInr(value: number) {
   if (!Number.isFinite(value) || value <= 0) return null;
@@ -1025,7 +1047,7 @@ Deno.serve(async (req: Request) => {
   // Fast, non-mutating probe used to verify cron-secret authentication without running a full sync.
   if (action === "health_check") {
     if (!isCron) return json({ error: "Cron authentication required" }, 401);
-    return json({ success: true, auth: "cron", function_version: 103 });
+    return json({ success: true, auth: "cron", function_version: 104 });
   }
   // The cron secret is reserved for scheduled sync only; source mutations require a real admin session.
   if (isCron && ["validate_source", "save_source", "set_enabled"].includes(action)) {
@@ -1134,7 +1156,7 @@ Deno.serve(async (req: Request) => {
       } else if (source.provider === "official_careers") {
         rows = await fetchOfficialCareerJobs(source.board_token);
       } else if (source.provider === "workday") {
-        const result = await fetchWorkdayJobs(source.board_token, source.cursor_token);
+        const result = await fetchWorkdayJobs(source.board_token, source.cursor_token, admin);
         rows = result.rows; sourceNextCursor = result.nextCursor; sourceDiagnostics = result.diagnostics;
       } else if (source.provider === "adzuna" || source.provider === "jooble") {
         const result = source.provider === "adzuna" ? await fetchAdzunaJobs(source.cursor_token) : await fetchJoobleJobs(source.cursor_token);
@@ -1492,5 +1514,5 @@ Deno.serve(async (req: Request) => {
       }).eq("id", source.id);
     }
   }
-  return json({ success: errors.length === 0, function_version: 103, sources_checked: checked, imported, skipped, deactivated, source_results: sourceResults, errors });
+  return json({ success: errors.length === 0, function_version: 104, sources_checked: checked, imported, skipped, deactivated, source_results: sourceResults, errors });
 });
