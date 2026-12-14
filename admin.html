@@ -1718,12 +1718,12 @@ async function loadJobApplicationIssueReports() {
         (report.status !== "resolved"
           ? '<button class="btn btn-green" type="button" data-job-issue-update="' +
             escapeHtml(report.id) +
-            '" data-status="resolved">Resolve report</button>'
+            '" data-status="resolved">Resolve (keep job hidden)</button>'
           : "") +
         (report.status !== "dismissed"
           ? '<button class="btn btn-secondary" type="button" data-job-issue-update="' +
             escapeHtml(report.id) +
-            '" data-status="dismissed">Dismiss</button>'
+            '" data-status="dismissed">Dismiss (show job again)</button>'
           : "") +
         "</div></article>"
       );
