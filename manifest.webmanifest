@@ -1,0 +1,15 @@
+{
+  "name": "Aldovra: fresher jobs and skill tests",
+  "short_name": "Aldovra",
+  "description": "Checked fresher jobs in India every day, and free skill tests that show employers proof.",
+  "start_url": "/dashboard.html?src=homescreen",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f2ee",
+  "theme_color": "#0d0d12",
+  "icons": [
+    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/aldovra-logo.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+  ]
+}

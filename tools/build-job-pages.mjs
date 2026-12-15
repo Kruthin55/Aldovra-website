@@ -212,7 +212,7 @@ function page({ url, title, description, h1, kicker, intro, jobs, total, crumbs,
 <meta property="og:url" content="${SITE}${url}"><meta property="og:image" content="${SITE}/og-jobs.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/aldovra-logo.png">
-<meta name="theme-color" content="#0d0d12">
+<meta name="theme-color" content="#0d0d12"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/aldovra-jobs-public.css?v=20261119">
@@ -236,6 +236,7 @@ ${faqs && faqs.length ? `<section class="jp-faq"><h2>Questions</h2>${faqs.map(([
 <span><a href="/about.html">About</a> <a href="/contact.html">Contact</a> <a class="jp-fsi" href="${WA_CHANNEL}" target="_blank" rel="noopener">${ICON("whatsapp", 14)}WhatsApp channel</a> <a class="jp-fsi" href="${TG_CHANNEL}" target="_blank" rel="noopener">${ICON("telegram", 14)}Telegram</a> <a href="/privacy.html">Privacy</a> <a href="/terms.html">Terms</a> <a href="https://logo.dev">Logos provided by Logo.dev</a></span>
 <span>Updated ${esc(today.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }))}. Jobs come from employers' official careers pages.</span></div></footer>
 <script src="/assets/aldovra-first-touch.js?v=1" defer></script>
+<script src="/assets/aldovra-push.js?v=20261215" data-page="jobs" defer></script>
 </body></html>
 `;
 }
@@ -271,7 +272,7 @@ function jobPage(j, similar) {
 <meta property="og:title" content="${esc(t + " at " + co)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE}${url}"><meta property="og:image" content="${SITE}/og-jobs.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="/aldovra-logo.png"><meta name="theme-color" content="#0d0d12">
+<link rel="icon" type="image/png" href="/aldovra-logo.png"><meta name="theme-color" content="#0d0d12"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/aldovra-jobs-public.css?v=20261119">
@@ -291,6 +292,7 @@ ${similar.length ? `<section class="jp-related"><h2>Similar fresher jobs</h2><ol
 <footer class="jp-foot"><div class="jp-wrap"><span>© ${today.getFullYear()} Aldovra · Made in India, for freshers everywhere</span>
 <span><a href="/about.html">About</a> <a href="/contact.html">Contact</a> <a class="jp-fsi" href="${WA_CHANNEL}" target="_blank" rel="noopener">${ICON("whatsapp", 14)}WhatsApp channel</a> <a class="jp-fsi" href="${TG_CHANNEL}" target="_blank" rel="noopener">${ICON("telegram", 14)}Telegram</a> <a href="/privacy.html">Privacy</a> <a href="/terms.html">Terms</a> <a href="https://logo.dev">Logos provided by Logo.dev</a></span></div></footer>
 <script src="/assets/aldovra-first-touch.js?v=1" defer></script>
+<script src="/assets/aldovra-push.js?v=20261215" data-page="job" defer></script>
 </body></html>
 `;
 }
@@ -347,7 +349,7 @@ function todayPage(picks, total) {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE}/jobs/today/"><meta property="og:image" content="${SITE}/og-jobs.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="/aldovra-logo.png"><meta name="theme-color" content="#0d0d12">
+<link rel="icon" type="image/png" href="/aldovra-logo.png"><meta name="theme-color" content="#0d0d12"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/aldovra-jobs-public.css?v=20261119">
@@ -411,6 +413,7 @@ ${list}
 })();
 </script>
 <script src="/assets/aldovra-first-touch.js?v=1" defer></script>
+<script src="/assets/aldovra-push.js?v=20261215" data-page="jobs-today" defer></script>
 </body></html>
 `;
 }
