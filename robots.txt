@@ -1,8 +1,20 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://aldovra.com/sitemap.xml
-
 Disallow: /payu-test.html
 Disallow: /admin-resume.html
 Disallow: /unsubscribed.html
+
+# AI search and answer engines are welcome to read the public pages (jobs, guides, FAQ).
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+Sitemap: https://aldovra.com/sitemap.xml

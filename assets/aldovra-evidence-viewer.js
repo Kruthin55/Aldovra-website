@@ -7,7 +7,7 @@
   var BUCKET = "assessment-evidence";
   var LABELS = {
     start: "Exam start", end: "Submitted", interval: "", tab_hidden: "Left the tab", window_blur: "Window lost focus",
-    fullscreen_exit: "Exited fullscreen", screen_share_stopped: "Screen share stopped", blocked_shortcut: "Blocked shortcut"
+    fullscreen_exit: "Exited fullscreen", screen_share_stopped: "Screen share stopped", blocked_shortcut: "Blocked shortcut", window_resized: "Split screen / small window (phone)", phone_exam: "Phone exam (no screen sharing)"
   };
   var css =
     ".aev{display:grid;gap:14px;font:14px/1.5 'Inter Tight',Inter,system-ui,sans-serif;color:var(--text,#0d0d12)}" +
@@ -98,6 +98,8 @@
             '<span class="aev-chip">' + order.length + " moments · every " + esc(o.tl.interval_seconds || 20) + "s</span>" +
             '<span class="aev-chip' + (flagged.length ? " warn" : "") + '">' + flagged.length + " flagged</span>" +
             (events.length ? '<span class="aev-chip">' + events.length + " events logged</span>" : "") +
+            (events.some(function (e) { return e && e.type === "phone_exam"; }) ? '<span class="aev-chip">Phone exam: camera + mic only, no screen</span>' : "") +
+            (events.filter(function (e) { return e && e.type === "window_resized"; }).length ? '<span class="aev-chip">' + events.filter(function (e) { return e && e.type === "window_resized"; }).length + " split screen / small window</span>" : "") +
           "</div></div>" +
           (audioUrl ? '<div><div style="font-weight:600;margin-bottom:4px">🎙️ Exam audio <span style="font-weight:400;color:#6b6b75">(press play; the length shows once it starts)</span></div><audio controls preload="none" src="' + esc(audioUrl) + '"></audio></div>' : "") +
           (flagged.length ? '<div class="aev-tools"><button type="button" data-aev="all" aria-pressed="true">All moments</button><button type="button" data-aev="flag" aria-pressed="false">Flagged only</button></div>' : "") +

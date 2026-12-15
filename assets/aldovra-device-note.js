@@ -1,4 +1,4 @@
-/* Aldovra device note (19 Nov 2026).
+/* Aldovra device note (19 Nov 2026; 15 Dec 2026: phones can take the test now, so the note gives phone tips).
    Phones can browse jobs and results fine, but the proctored exam needs a laptop/desktop
    (screen sharing + fullscreen; phone browsers cannot share the screen).
    Usage: <script src="/assets/aldovra-device-note.js" data-mode="dashboard|exam" defer></script>
@@ -61,13 +61,14 @@
     box.className = "ald-dn";
     box.setAttribute("role", "note");
     var exam = mode === "exam";
+    /* 15 Dec 2026: the real test now runs on phones too (front camera + mic, no screen sharing). */
     box.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>' +
-      "<div><b>" + (exam ? "Please take this test on a laptop or desktop" : "Taking a skill test? Use a laptop") + "</b>" +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>' +
+      "<div><b>" + (exam ? "You are taking this test on your phone" : "Skill tests now work on your phone") + "</b>" +
       "<p>" + (exam
-        ? "The proctored test needs your laptop camera, microphone, screen sharing and fullscreen, and phone browsers cannot share the screen. Open this page on a laptop or desktop with Chrome or Edge (with a working camera and microphone)."
-        : "Jobs, results, your profile and the 5-minute Quick skill check work on your phone. The proctored test that gets you verified needs a laptop (camera, mic + screen sharing, no phone video).") + "</p>" +
-      '<div class="row"><button type="button" class="send">Send link to my laptop</button></div></div>' +
+        ? "Your front camera and microphone stay on, no screen sharing. Turn on Do Not Disturb, sit in good light and do not leave this screen until you submit. A laptop works too if you have one."
+        : "Your skill test runs right here: front camera and mic on, about 20 minutes. Turn on Do Not Disturb first. You can still use a laptop if you prefer.") + "</p>" +
+      '<div class="row"><button type="button" class="send ghost">Send link to my laptop</button></div></div>' +
       (exam ? "" : '<button type="button" class="ok" aria-label="Hide this note">×</button>');
     main.insertBefore(box, main.firstChild);
     box.querySelector(".send").addEventListener("click", function (e) { sendToLaptop(e.currentTarget); });

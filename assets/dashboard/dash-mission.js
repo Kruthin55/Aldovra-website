@@ -130,7 +130,7 @@
   }
 
   function expectList(req) { return [
-    ["clock", (req ? req.qcount : 30) + " questions, " + (req ? req.minutes : 20) + " minutes"], ["video", "Laptop + Chrome or Edge. Camera + mic on, share your screen"], ["test", "Stay in full screen, no new tabs"],
+    ["clock", (req ? req.qcount : 30) + " questions, " + (req ? req.minutes : 20) + " minutes"], ["video", (window.AldQuick && window.AldQuick.phoneLike()) ? "On this phone: front camera + mic on, Do Not Disturb on" : "Laptop or phone. Camera + mic on (laptop also shares the screen)"], ["test", "Stay in full screen, no new tabs"],
     ["badge", "75% or more = verified"], ["spark", "Not 75%? Retry after 24 hours"]
   ]; }
 
@@ -156,16 +156,12 @@
       title = "Your <em>" + esc(s.req.skill) + "</em> test is ready.";
       sub = "Pass with 75% or more and your profile shows a verified badge, you unlock Verified Matches, and you join the verified pool recruiters on Aldovra search." + (s.more > 0 ? " " + s.more + " more test" + (s.more > 1 ? "s are" : " is") + " waiting after this one." : "");
       chips = [s.req.qcount + " questions", s.req.minutes + " min", "Free", "No phone video"];
-      /* 2 Dec 2026: phones cannot share the screen, so on a phone the quick check comes first */
+      /* 15 Dec 2026: the real test runs on phones too (front camera + mic, no screen sharing). */
+      primary = { t: "Start " + s.req.skill + " test", a: "start", i: "play" };
+      extras = '<button type="button" class="aldm-btn ghost" data-aldm="warmup">' + svg("spark") + "Quick skill check · 5 min</button>" +
+               '<button type="button" class="aldm-btn ghost" data-aldm="remind">' + svg("bell") + "Remind me later</button>";
       if (window.AldQuick && window.AldQuick.phoneLike()) {
-        primary = { t: "Quick skill check · 5 min", a: "warmup", i: "spark" };
-        extras = '<button type="button" class="aldm-btn ghost" data-aldm="laptop">' + svg("share") + "Send link to my laptop</button>" +
-                 '<button type="button" class="aldm-btn ghost" data-aldm="remind">' + svg("bell") + "Remind me later</button>";
-        sub = "The real test runs on a laptop (laptop camera, mic + screen sharing, no phone video). On your phone, try a 5-minute quick check now and see how ready you are.";
-      } else {
-        primary = { t: "Start " + s.req.skill + " test", a: "start", i: "play" };
-        extras = '<button type="button" class="aldm-btn ghost" data-aldm="warmup">' + svg("spark") + "Quick skill check · 5 min</button>" +
-                 '<button type="button" class="aldm-btn ghost" data-aldm="remind">' + svg("bell") + "Remind me later</button>";
+        sub += " Works on this phone: your front camera and mic stay on, about " + s.req.minutes + " minutes. Turn on Do Not Disturb first.";
       }
       expect = true;
     } else if (s.k === "continue") {
@@ -305,7 +301,7 @@
     var start = remindAt[1], end = new Date(start.getTime() + 30 * 60000);
     var skill = req && req.skill ? req.skill : "skill";
     var title = "Aldovra: take your " + skill + " test";
-    var details = (req ? req.qcount + " questions, about " + req.minutes + " minutes" : "About 20 minutes") + ". Use a laptop with Chrome or Edge, camera and mic on; you share your screen. Start here: https://aldovra.com/dashboard.html";
+    var details = (req ? req.qcount + " questions, about " + req.minutes + " minutes" : "About 20 minutes") + ". Use your phone (front camera + mic on, Do Not Disturb) or a laptop with Chrome or Edge (camera, mic and screen sharing). Start here: https://aldovra.com/dashboard.html";
     if (kind === "google") {
       var url = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
         "&dates=" + fmt(start) + "/" + fmt(end) + "&details=" + encodeURIComponent(details) + "&location=" + encodeURIComponent("https://aldovra.com/dashboard.html");

@@ -1,0 +1,45 @@
+# Aldovra
+
+> Aldovra (aldovra.com) is a free fresher job board for India plus proctored skill tests. Jobs come straight from companies' own career pages and hiring systems (Amazon, Wipro, HCLTech, Capgemini, EY, Workday, Greenhouse, Lever, Ashby and SmartRecruiters boards), are filtered to fresher and entry-level roles (0 to 2 years), and every listing is re-checked automatically so closed jobs disappear. Students can then take a skill test on a phone or laptop and get a certificate that anyone can verify.
+
+Aldovra is run from Telangana, India, for students and freshers across India (2025, 2026 and 2027 graduates). Jobs are always free.
+
+## Fresher jobs
+- [All fresher jobs in India](https://aldovra.com/jobs/): live fresher and entry-level jobs, newest first, with the date each job was posted by the employer
+- [Today's fresher jobs](https://aldovra.com/jobs/today/): the 10 newest fresher jobs, one per company, updated every morning
+- [Fresher jobs in Hyderabad](https://aldovra.com/jobs/hyderabad/)
+- [Fresher jobs in Bengaluru](https://aldovra.com/jobs/bengaluru/)
+- [Fresher jobs in Chennai](https://aldovra.com/jobs/chennai/)
+- [Fresher jobs in Pune](https://aldovra.com/jobs/pune/)
+- [Fresher jobs in Mumbai](https://aldovra.com/jobs/mumbai/)
+- [Fresher jobs in Delhi NCR](https://aldovra.com/jobs/delhi-ncr/)
+- [Fresher jobs in Kolkata](https://aldovra.com/jobs/kolkata/)
+- [Remote fresher jobs in India](https://aldovra.com/jobs/remote/)
+- [Internships](https://aldovra.com/jobs/internships/)
+- [Non-tech IT jobs for freshers](https://aldovra.com/jobs/non-tech-it/)
+- [Software developer fresher jobs](https://aldovra.com/jobs/software-developer/)
+- [Data analyst fresher jobs](https://aldovra.com/jobs/data-analyst/)
+- [Data science and AI fresher jobs](https://aldovra.com/jobs/data-science-ai/)
+- [QA and testing fresher jobs](https://aldovra.com/jobs/qa-testing/)
+- [Finance and accounting fresher jobs](https://aldovra.com/jobs/finance-accounting/)
+- [Business operations fresher jobs](https://aldovra.com/jobs/business-operations/)
+- [Sales and marketing fresher jobs](https://aldovra.com/jobs/sales-marketing/)
+- [Core engineering fresher jobs](https://aldovra.com/jobs/core-engineering/)
+
+## How the jobs are checked
+- Jobs are read from the employer's own careers API or sitemap, never copied from LinkedIn or Naukri.
+- A job needs an explicit fresher or entry-level signal; roles asking for years of experience, senior, lead or manager titles are removed.
+- Students see only jobs posted in the last 30 days. Links are re-checked every few hours; a job whose page says closed or returns 404 is hidden.
+- Each job page links to the employer's own apply page. Aldovra never charges students for jobs.
+
+## Skill tests and certificates
+- [Before you begin](https://aldovra.com/before-you-begin.html): how the test works
+- [Pricing](https://aldovra.com/assessment-pricing.html): first test free, then ₹49 per test or reattempt
+- 30 questions, about 20 minutes. Works on a phone (front camera and microphone on) or a laptop (camera, microphone and screen recorded). No YouTube upload.
+- 75% or more, approved after a person reviews the exam recording, gives a certificate with a public check link (aldovra.com/cert/?CODE).
+- A certificate reflects one proctored test on one date. It is a private verification, not a government or university qualification, and it does not guarantee a job.
+
+## About
+- [About Aldovra](https://aldovra.com/about.html)
+- [Contact](https://aldovra.com/contact.html): support@aldovra.com
+- WhatsApp channel "Aldovra Fresher Jobs" and Telegram channel t.me/aldovrajobs post the day's jobs

@@ -1292,7 +1292,7 @@ ${(() => {
     reattemptFee !== null;
   const hints = {
     payment_pending: "Unlock this skill test to get it verified.",
-    approved: "Ready when you are. Use a laptop with Chrome or Edge, keep your camera and mic on and share your screen.",
+    approved: "Ready when you are. On your phone keep the front camera and mic on; on a laptop (Chrome or Edge) you also share your screen.",
     pending: "We are preparing this assessment for you.",
   };
   const stats = hasScore

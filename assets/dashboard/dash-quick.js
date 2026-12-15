@@ -81,7 +81,7 @@
     var r = await db.rpc("start_quick_check", { p_skill_id: st.req.skill_id, p_device: device });
     if (r.error) {
       var m = r.error.message || "";
-      var msg = /QUICK_LIMIT/.test(m) ? "You have done 2 quick checks for this skill today. Come back tomorrow, or take the real test on a laptop."
+      var msg = /QUICK_LIMIT/.test(m) ? "You have done 2 quick checks for this skill today. Come back tomorrow, or take the real test now."
         : /NO_QUESTIONS/.test(m) ? "You have already seen most practice questions for this skill. You are ready for the real test."
         : /NO_SKILL/.test(m) ? "This skill is not in your tests yet. Upload your resume first."
         : "Could not load questions right now. Please try again in a minute.";
@@ -155,7 +155,7 @@
       : close75 ? "Good start. <em>A little more practice.</em>"
       : "Every expert starts here. <em>Keep going.</em>";
     var sub = ready
-      ? "You got " + d.score + " of " + d.total + " right. The real " + esc(skill) + " test needs 75%. Pass it on a laptop and you get a verified certificate and a proof link for LinkedIn and your resume."
+      ? "You got " + d.score + " of " + d.total + " right. The real " + esc(skill) + " test needs 75%. Pass it (on this phone or a laptop) and you get a verified certificate and a proof link for LinkedIn and your resume."
       : "You got " + d.score + " of " + d.total + " right. The real test needs 75%. Check the right answers below, practise the topics you missed, and try again.";
     var phone = phoneLike();
     var R = 46, C = 2 * Math.PI * R;
@@ -169,10 +169,10 @@
       '<div class="aldq-kicker">Quick skill check · ' + esc(skill) + "</div>" +
       '<div class="aldq-res"><div class="aldq-ring"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="' + R + '" class="t"/><circle cx="54" cy="54" r="' + R + '" class="v" style="stroke-dasharray:' + C.toFixed(1) + ";stroke-dashoffset:" + (C * (1 - pct / 100)).toFixed(1) + '"/></svg><strong>' + pct + "%</strong></div>" +
       '<div><h2 id="aldqTitle">' + head + '</h2><p class="aldq-p">' + sub + "</p></div></div>" +
-      '<div class="aldq-next"><b>To get verified</b><span>Take the real test on a laptop or desktop (Chrome or Edge). 30 questions, 20 minutes, your laptop camera and mic stay on and you share your screen. No phone video. Your first test is free.</span></div>' +
+      '<div class="aldq-next"><b>To get verified</b><span>' + (phone ? "Take the real test right here on your phone: 30 questions, 20 minutes, front camera and mic on, Do Not Disturb on. A laptop works too. Your first test is free." : "Take the real test now: 30 questions, 20 minutes, your camera and mic stay on and you share your screen. It also works on a phone. Your first test is free.") + '</span></div>' +
       '<div class="aldq-act">' +
         (phone
-          ? '<button type="button" class="aldq-btn" data-q="laptop" data-q-focus>Send link to my laptop</button><button type="button" class="aldq-btn ghost" data-q="remind">Remind me tonight</button>'
+          ? '<button type="button" class="aldq-btn" data-q="real" data-q-focus>Take the real test now</button><button type="button" class="aldq-btn ghost" data-q="remind">Remind me tonight</button>'
           : '<button type="button" class="aldq-btn" data-q="real" data-q-focus>Take the real test now</button>') +
         '<button type="button" class="aldq-btn ghost" data-q="close">Later</button>' +
       "</div>" +

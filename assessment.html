@@ -2519,7 +2519,7 @@ c=>({
 )
 }
 
-const PROCTOR_SNAPSHOT_EVENTS=["tab_hidden","window_blur","fullscreen_exit","screen_share_stopped","blocked_shortcut"];
+const PROCTOR_SNAPSHOT_EVENTS=["tab_hidden","window_blur","fullscreen_exit","screen_share_stopped","blocked_shortcut","window_resized"];
 function logEvent(type,meta={}){
 events.push({
 type,
@@ -2977,12 +2977,12 @@ const raw=String((e&&e.message)||"");
 if(step==="camera"){
 if(/picture is black/.test(raw))return raw;
 if(name==="NotAllowedError"||name==="SecurityError"||/denied|not granted|dismissed|not allowed/i.test(raw))
-return "Camera or microphone permission was blocked. Click the camera icon (or the lock icon) at the left of the address bar, choose Allow for Camera and Microphone, reload this page and start again.";
+return aldovraIsPhoneExam()?"Camera or microphone permission was blocked. Tap the lock icon next to the address, allow Camera and Microphone for aldovra.com, reload this page and start again. On iPhone: Settings > Safari > Camera and Microphone > Allow.":"Camera or microphone permission was blocked. Click the camera icon (or the lock icon) at the left of the address bar, choose Allow for Camera and Microphone, reload this page and start again.";
 if(name==="NotFoundError"||name==="OverconstrainedError")
 return "No camera or microphone was found. Connect a webcam and microphone (most laptops have both built in) and try again.";
 if(name==="NotReadableError"||name==="AbortError")
 return "Your camera or microphone is being used by another app (Zoom, Meet, Teams, WhatsApp). Close that app and try again.";
-return "Could not turn on your camera and microphone ("+(raw||name||"unknown error")+"). Use desktop Chrome or Edge and try again.";
+return "Could not turn on your camera and microphone ("+(raw||name||"unknown error")+"). "+(aldovraIsPhoneExam()?"Use Chrome (Android) or Safari (iPhone) and try again.":"Use desktop Chrome or Edge and try again.");
 }
 if(step==="screen"){
 if(name==="NotAllowedError"||/denied|not granted|dismissed|not allowed|cancel/i.test(raw))
@@ -3024,20 +3024,28 @@ showProcess(
 
 try{
 
+/* 15 Dec 2026: phone exam. Phones cannot share the screen, so on a phone the test runs with the
+   front camera + mic, and leaving the app, split screen or a floating window is logged instead. */
+const phoneExam=aldovraIsPhoneExam();
+
 if(
 !navigator.mediaDevices?.getUserMedia||
-!navigator.mediaDevices?.getDisplayMedia
+(!phoneExam&&!navigator.mediaDevices?.getDisplayMedia)
 ){
 
 throw new Error(
-"This browser cannot share the screen. Please open this page in Chrome or Edge on a laptop or desktop."
+phoneExam
+?"This browser cannot turn on the camera. Open this page in Chrome (Android) or Safari (iPhone) and try again."
+:"This browser cannot share the screen. Please open this page in Chrome or Edge on a laptop or desktop."
 );
 
 }
 
 cameraStream=
 await navigator.mediaDevices.getUserMedia({
-video:{
+video:phoneExam
+?{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:15}}
+:{
 width:{ideal:640},
 height:{ideal:480},
 frameRate:{ideal:15,max:15}
@@ -3051,6 +3059,8 @@ cameraStream;
 // 11 Dec 2026: a student's camera gave only black frames for the whole exam (shutter closed or
 // another app holding the camera). Check the picture before the exam starts.
 await aldovraCheckCameraPicture(cameraStream);
+
+if(!phoneExam){
 
 step="screen";
 
@@ -3082,6 +3092,8 @@ throw new Error(
 
 }
 
+}
+
 
 step="fullscreen";
 
@@ -3097,6 +3109,15 @@ fullscreenOk=false;
 logEvent(
 "assessment_started"
 );
+
+if(phoneExam){
+logEvent("phone_exam",{
+width:window.innerWidth,
+height:window.innerHeight,
+fullscreen_supported:!!document.fullscreenEnabled
+});
+aldovraWatchPhoneWindow();
+}
 
 if(!fullscreenOk) logEvent("fullscreen_not_entered");
 
@@ -3134,7 +3155,7 @@ startTimer();
 
 hideProcess();
 
-if(!document.fullscreenElement) askForFullscreen();
+if(!document.fullscreenElement&&(!phoneExam||document.fullscreenEnabled)) askForFullscreen();
 
 }catch(e){
 
@@ -4312,7 +4333,57 @@ init();
 <script src="/assets/aldovra-result-review.js?v=20261203"></script>
 <script src="/assets/aldovra-result.js?v=20261202"></script>
 <script src="/assets/aldovra-polish.js?v=20261113"></script>
-<script src="/assets/aldovra-device-note.js?v=20261202c" data-mode="exam" defer></script>
+<script>
+/* 15 Dec 2026: phone exam (founder asked for a test that works on phones; most students sign up on a phone).
+   A phone is a touch device whose browser cannot share the screen. There the test uses the front camera + mic,
+   no screen sharing, and logs leaving the app, split screen and floating windows (window_resized). */
+function aldovraIsPhoneExam(){
+  var coarse=window.matchMedia&&matchMedia("(pointer: coarse)").matches;
+  var canShare=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+  return !!coarse&&!canShare;
+}
+function aldovraWatchPhoneWindow(){
+  var base={w:window.innerWidth,h:window.innerHeight},last=0;
+  window.addEventListener("resize",function(){
+    if(typeof examStarted!=="undefined"&&!examStarted)return;
+    var w=window.innerWidth,h=window.innerHeight;
+    var area=w*h,baseArea=base.w*base.h;
+    // A turn of the phone swaps width and height; that is fine. A much smaller window means split screen or a pop-up window.
+    var rotated=Math.abs(w-base.h)<80&&Math.abs(h-base.w)<160;
+    if(rotated){base={w:w,h:h};return;}
+    if(area<baseArea*0.72&&Date.now()-last>4000){
+      last=Date.now();
+      logEvent("window_resized",{width:w,height:h,start_width:base.w,start_height:base.h});
+      toast("Split screen or a small window was recorded. Keep the test full size.");
+    }
+  });
+}
+(function(){
+  if(!aldovraIsPhoneExam())return;
+  function setText(el,html){if(el)el.innerHTML=html;}
+  function run(){
+    setText(document.querySelector(".notice"),"<b>Important:</b> This is a monitored test on your phone. Keep the front camera and microphone on and stay on this screen until you submit. Leaving the browser, opening another app, split screen or a floating window is recorded. No screen sharing and no YouTube upload.");
+    var checks=document.querySelectorAll(".checklist .check");
+    checks.forEach(function(c){
+      var t=(c.querySelector("strong")||{}).textContent||"";
+      if(/^Camera/.test(t))setText(c.querySelector("small"),"Your phone's front camera stays on. Keep your face in good light.");
+      if(/^Screen sharing/.test(t)){setText(c.querySelector("strong"),"Phone test");setText(c.querySelector("small"),"No screen sharing on phones. Stay in this browser: no other apps, no split screen.");}
+      if(/^Focus/.test(t))setText(c.querySelector("small"),"Leaving the app, notifications you open and split screen are recorded.");
+    });
+    var ps=document.querySelectorAll("#startModal .terms p");
+    if(ps.length>=5){
+      setText(ps[0],"Phone test: your front camera and microphone only. No screen sharing and no YouTube upload.");
+      setText(ps[1],"<b>1.</b> You must complete the test yourself, with your face visible to the front camera.");
+      setText(ps[2],"<b>2.</b> Turn on Do Not Disturb or Airplane mode with Wi-Fi so calls and notifications do not pull you out. Keep the phone charged.");
+      setText(ps[3],"<b>3.</b> Stay on this screen. Switching apps, going to the home screen, split screen or a floating window is recorded and is reviewed before any certificate.");
+    }
+    var b=document.getElementById("confirmStart");
+    if(b)b.textContent="Turn on camera & start";
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();
+</script>
+<script src="/assets/aldovra-device-note.js?v=20261215" data-mode="exam" defer></script>
 <script>
 async function aldovraCheckCameraPicture(stream){
   const v=document.createElement("video");
