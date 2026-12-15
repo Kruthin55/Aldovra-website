@@ -236,7 +236,7 @@ ${faqs && faqs.length ? `<section class="jp-faq"><h2>Questions</h2>${faqs.map(([
 <span><a href="/about.html">About</a> <a href="/contact.html">Contact</a> <a class="jp-fsi" href="${WA_CHANNEL}" target="_blank" rel="noopener">${ICON("whatsapp", 14)}WhatsApp channel</a> <a class="jp-fsi" href="${TG_CHANNEL}" target="_blank" rel="noopener">${ICON("telegram", 14)}Telegram</a> <a href="/privacy.html">Privacy</a> <a href="/terms.html">Terms</a> <a href="https://logo.dev">Logos provided by Logo.dev</a></span>
 <span>Updated ${esc(today.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }))}. Jobs come from employers' official careers pages.</span></div></footer>
 <script src="/assets/aldovra-first-touch.js?v=1" defer></script>
-<script src="/assets/aldovra-push.js?v=20261215" data-page="jobs" defer></script>
+<script src="/assets/aldovra-push.js?v=20261215b" data-page="jobs" defer></script>
 </body></html>
 `;
 }
@@ -292,7 +292,7 @@ ${similar.length ? `<section class="jp-related"><h2>Similar fresher jobs</h2><ol
 <footer class="jp-foot"><div class="jp-wrap"><span>© ${today.getFullYear()} Aldovra · Made in India, for freshers everywhere</span>
 <span><a href="/about.html">About</a> <a href="/contact.html">Contact</a> <a class="jp-fsi" href="${WA_CHANNEL}" target="_blank" rel="noopener">${ICON("whatsapp", 14)}WhatsApp channel</a> <a class="jp-fsi" href="${TG_CHANNEL}" target="_blank" rel="noopener">${ICON("telegram", 14)}Telegram</a> <a href="/privacy.html">Privacy</a> <a href="/terms.html">Terms</a> <a href="https://logo.dev">Logos provided by Logo.dev</a></span></div></footer>
 <script src="/assets/aldovra-first-touch.js?v=1" defer></script>
-<script src="/assets/aldovra-push.js?v=20261215" data-page="job" defer></script>
+<script src="/assets/aldovra-push.js?v=20261215b" data-page="job" defer></script>
 </body></html>
 `;
 }
@@ -413,7 +413,7 @@ ${list}
 })();
 </script>
 <script src="/assets/aldovra-first-touch.js?v=1" defer></script>
-<script src="/assets/aldovra-push.js?v=20261215" data-page="jobs-today" defer></script>
+<script src="/assets/aldovra-push.js?v=20261215b" data-page="jobs-today" defer></script>
 </body></html>
 `;
 }

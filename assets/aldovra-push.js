@@ -3,6 +3,7 @@
    signed-in student when there is one). One alert each evening, sent by edge function send-job-push.
    iPhone: push works only after "Add to Home Screen", so Safari shows that hint instead.
    Card hidden for 14 days after "Not now". window.AldovraPush.enable() turns alerts on from any button.
+   Direct link: any page with ?alerts=1 shows the card at once (or why alerts can't turn on).
    Script tag: <script src="/assets/aldovra-push.js?v=..." data-page="home|dashboard|jobs|job" defer>. */
 (function () {
   "use strict";
@@ -133,9 +134,20 @@
       '<div class="aldv-push-row"><button class="no" type="button">Got it</button></div>');
   }
 
-  window.AldovraPush = { enable: enable, supported: supported };
+  window.AldovraPush = { enable: enable, supported: supported, ask: function () { asked(); } };
+
+  function asked() {
+    if (!supported) {
+      if (isIOS && !standalone) return iosHint();
+      return show("<b>Alerts don't work in this browser</b><p>Open this page in Chrome (or Safari from the Home Screen on iPhone), then turn on alerts.</p><div class=\"aldv-push-row\"><button class=\"no\" type=\"button\">OK</button></div>");
+    }
+    if (Notification.permission === "granted") return subscribe("link").then(function (r) { done(r && r.ok ? "Job alerts are on" : "Couldn't turn alerts on just now"); }).catch(function () { done("Couldn't turn alerts on just now"); });
+    if (Notification.permission === "denied") return show("<b>Alerts are blocked for this site</b><p>In Chrome tap the lock icon next to the address (or ⋮ > Settings > Site settings > Notifications), allow aldovra.com, then open this link again.</p><div class=\"aldv-push-row\"><button class=\"no\" type=\"button\">OK</button></div>");
+    offer();
+  }
 
   function start() {
+    if (/[?&]alerts=1/.test(location.search)) { setTimeout(asked, 800); return; }
     if (supported && Notification.permission === "granted") { subscribe("refresh").catch(function () {}); return; }
     if (supported && Notification.permission === "denied") return;
     if (Number(ls(HIDE_KEY) || 0) > Date.now()) return;
