@@ -30,7 +30,12 @@ function topList(list) {
 }
 const THIN = new Set(); // pages with too few jobs: noindex + left out of the sitemap
 const GENERATED = new Set(); // list pages that exist (for cross-links)
-const MIN_COMBO = 5;
+const MIN_COMBO = 3; // a NEW city x role or company page needs this many jobs (5 until 25 Dec 2026)
+// Pages that have existed stay (data/list-pages.json). Before 25 Dec 2026 a page vanished whenever its list fell under 5 jobs, so the
+// company pages Google's AI results linked to most (3M, Caterpillar, JLL...) answered 404. 1+ jobs = indexed; 0 jobs = kept for visitors,
+// noindex, out of the sitemap, with other live jobs shown.
+const KEPT_FILE = path.join(ROOT, "data", "list-pages.json");
+const KEPT = fs.existsSync(KEPT_FILE) ? JSON.parse(fs.readFileSync(KEPT_FILE, "utf8")) : { companies: {}, combos: [] };
 const TG_CHANNEL = "https://t.me/aldovrajobs"; // Telegram channel, auto-posted by the workflow
 const ICON = (n, size = 18) => `<img class="jp-si" src="/assets/icons/${n}.svg" alt="" width="${size}" height="${size}">`; // Simple Icons, CC0
 const WA_CHANNEL = "https://whatsapp.com/channel/0029VbEAgbc9Gv7PYRDHFP3e"; // founder's WhatsApp channel "Aldovra Fresher Jobs" (18 Nov 2026) // city x role and company pages are only built with at least this many jobs
@@ -194,12 +199,13 @@ function jobCard(j) {
     `<a class="jp-btn" href="${jobUrl(j)}">View job</a></div></li>`;
 }
 
-function page({ url, title, description, h1, kicker, intro, jobs, total, crumbs, faqs, related, noindex }) {
+function page({ url, title, description, h1, kicker, intro, jobs, total, crumbs, faqs, related, noindex, instead }) {
   if (noindex) THIN.add(url);
   const list = jobs.length
     ? `<ol class="jp-list">${jobs.map(jobCard).join("")}</ol>` +
       (total > jobs.length ? `<p class="jp-more">Showing the ${jobs.length} newest of ${total} live jobs. <a href="/signup.html">Sign up free</a> to see all of them, filtered for you.</p>` : "")
-    : `<p class="jp-empty">No live openings in this list right now. New jobs arrive every day: <a href="/signup.html">sign up free</a> and we'll show them as soon as they're posted.</p>`;
+    : `<p class="jp-empty">No live openings in this list right now. New jobs arrive every day: <a href="/signup.html">sign up free</a> and we'll show them as soon as they're posted.</p>` +
+      (instead && instead.jobs.length ? `<h2>${esc(instead.title)}</h2><ol class="jp-list">${instead.jobs.map(jobCard).join("")}</ol>` : "");
   const ld = [
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c[0], item: SITE + c[1] })) },
     { "@context": "https://schema.org", "@type": "CollectionPage", name: h1, description, url: SITE + url, isPartOf: { "@type": "WebSite", name: "Aldovra", url: SITE + "/" }, dateModified: isoDate(today) },
@@ -512,32 +518,44 @@ async function main() {
   // city x role pages
   for (const c of CITIES) for (const r of ROLES) {
     const list = (by[c.slug] || []).filter((j) => roleOf(j) === r.slug);
-    if (list.length < MIN_COMBO) continue;
-    const u = `/jobs/${c.slug}/${r.slug}/`; urls.push(u); GENERATED.add(u);
+    const key = `${c.slug}/${r.slug}`;
+    if (list.length < MIN_COMBO && !KEPT.combos.includes(key)) continue;
+    if (!KEPT.combos.includes(key)) KEPT.combos.push(key);
+    const u = `/jobs/${c.slug}/${r.slug}/`;
+    if (list.length) { urls.push(u); GENERATED.add(u); }
     const place = c.slug === "remote" ? "Remote (India)" : c.name;
     write(`jobs/${c.slug}/${r.slug}/index.html`, page({
       url: u, title: `${r.name} Fresher Jobs in ${place} (${list.length} live) | Aldovra`,
       description: `${list.length} live ${r.name.toLowerCase()} jobs for freshers in ${place}, from official employer careers pages. Updated daily.`,
       h1: `${esc(r.name)} jobs in <em>${esc(place)}</em>`, kicker: `${list.length} live fresher jobs · updated daily`, intro: esc(r.blurb) + " " + esc(c.blurb),
+      noindex: !list.length, instead: list.length ? null : { title: `Other fresher jobs in ${place}`, jobs: topList(by[c.slug]?.length ? by[c.slug] : jobs).slice(0, 10) },
       jobs: topList(list), total: list.length, crumbs: [["Home", "/"], ["Fresher jobs", "/jobs/"], [c.name, `/jobs/${c.slug}/`], [r.name, u]], faqs: FAQ_BASE,
     }));
   }
   // company pages
   const byCo = {};
   for (const j of jobs) { const k = plain(j.company_name); if (k) (byCo[k] = byCo[k] || []).push(j); }
+  const haveSlug = new Set(Object.keys(byCo).map(companySlug));
+  for (const [cs, name] of Object.entries(KEPT.companies)) if (!haveSlug.has(cs)) byCo[name] = [];
   for (const [co, list] of Object.entries(byCo)) {
-    if (list.length < MIN_COMBO) continue;
     const cs = companySlug(co); if (!cs) continue;
-    const u = `/jobs/company/${cs}/`; urls.push(u); GENERATED.add(u);
+    if (list.length < MIN_COMBO && !KEPT.companies[cs]) continue;
+    KEPT.companies[cs] = KEPT.companies[cs] || co;
+    const u = `/jobs/company/${cs}/`;
+    if (list.length) { urls.push(u); GENERATED.add(u); }
     const cityNames = CITIES.map((c) => ({ c, n: list.filter((j) => cityOf(j).includes(c.slug)).length })).filter((x) => x.n).map((x) => x.c.name);
     write(`jobs/company/${cs}/index.html`, page({
       url: u, title: `${co} Fresher Jobs in India (${list.length} open) | Aldovra`,
-      description: `${list.length} open fresher and entry-level jobs at ${co} in India${cityNames.length ? " (" + cityNames.slice(0, 4).join(", ") + ")" : ""}, straight from ${co}'s official careers page. Updated daily.`,
+      description: `${list.length} open fresher and entry-level job${list.length === 1 ? "" : "s"} at ${co} in India${cityNames.length ? " (" + cityNames.slice(0, 4).join(", ") + ")" : ""}, straight from ${co}'s official careers page. Updated daily.`,
       h1: `${esc(co)} fresher jobs <em>in India</em>`, kicker: `${list.length} open roles · checked daily`,
       intro: `Entry-level and graduate openings at ${esc(co)}${cityNames.length ? " in " + cityNames.slice(0, 4).map(esc).join(", ") : ""}, taken from ${esc(co)}'s own careers page. Each link is re-checked several times a day.`,
+      noindex: !list.length, instead: list.length ? null : { title: "Live fresher jobs at other companies", jobs: topList(jobs).slice(0, 10) },
       jobs: list.slice(0, PER_PAGE), total: list.length, crumbs: [["Home", "/"], ["Fresher jobs", "/jobs/"], [co, u]], faqs: FAQ_BASE,
     }));
   }
+  KEPT.combos.sort();
+  KEPT.companies = Object.fromEntries(Object.entries(KEPT.companies).sort(([a], [b]) => a.localeCompare(b)));
+  write("data/list-pages.json", JSON.stringify(KEPT, null, 1) + "\n");
   // one page per job (schema.org JobPosting for the Google Jobs box)
   for (const j of jobs) {
     const c = cityOf(j)[0], r = roleOf(j);

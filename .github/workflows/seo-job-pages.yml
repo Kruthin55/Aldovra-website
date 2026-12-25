@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git add -A jobs job sitemap.xml
+          git add -A jobs job sitemap.xml data/list-pages.json
           if git diff --cached --quiet; then
             echo "No changes."
             exit 0
