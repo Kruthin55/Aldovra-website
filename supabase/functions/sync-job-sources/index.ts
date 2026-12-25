@@ -742,7 +742,7 @@ const SF_NOT_ENTRY = /\b(senior|sr|lead|leader|manager|director|principal|archit
 // probed pages), so only explicit fresher titles are read there.
 const SF_STRICT_ENTRY = /\b(trainee|intern|internship|fresher|freshers|graduate|apprentice|apprenticeship|campus|beginner|junior|entry level|early career)\b/i;
 // india "all": an India-only employer, every posting counts. perTitle caps identical titles across cities (Asian Paints posts one per town).
-type SitemapBoard = { company: string; sitemap: string; jobPath: RegExp; india: "ind_pin" | "city_or_pin" | "page" | "all"; entry: RegExp; batch: number; perTitle?: number };
+type SitemapBoard = { company: string; sitemap: string; jobPath: RegExp; india: "ind_pin" | "city_or_pin" | "page" | "all"; entry: RegExp; batch: number; perTitle?: number; max?: number };
 const strictBoard = (company: string, host: string, india: SitemapBoard["india"] = "city_or_pin", perTitle?: number): SitemapBoard => ({
   company, sitemap: "https://" + host + "/sitemap.xml", jobPath: new RegExp("^https://" + host.replace(/\./g, "\\.") + "/(?:[^/]+/)?job/", "i"), india, entry: SF_STRICT_ENTRY, batch: 20, perTitle });
 const SITEMAP_BOARDS: Record<string, SitemapBoard> = {
@@ -754,7 +754,7 @@ const SITEMAP_BOARDS: Record<string, SitemapBoard> = {
   ey: { company: "EY", sitemap: "https://careers.ey.com/sitemap.xml", jobPath: /^https:\/\/careers\.ey\.com\/ey\/job\//i, india: "city_or_pin", entry: SF_GENERIC_ENTRY, batch: 25 },
   firstsource: { company: "Firstsource", sitemap: "https://careers.firstsource.com/sitemap.xml", jobPath: /^https:\/\/careers\.firstsource\.com\/job\//i, india: "city_or_pin", entry: SF_GENERIC_ENTRY, batch: 25 },
   // "Executive - N" is Asian Paints' entry sales/technologist grade (graduates, most ask no years; the years filter drops the rest).
-  asianpaints: { ...strictBoard("Asian Paints", "careers.asianpaints.com", "all", 2), entry: /\bexecutive n\b|\b(trainee|intern|internship|fresher|graduate|apprentice|campus)\b/i, batch: 25 },
+  asianpaints: { ...strictBoard("Asian Paints", "careers.asianpaints.com", "all", 2), max: 40, entry: /\bexecutive n\b|\b(trainee|intern|internship|fresher|graduate|apprentice|campus)\b/i, batch: 25 },
   heromotocorp: strictBoard("Hero MotoCorp", "jobs.heromotocorp.com", "all"),
   tatamotors: strictBoard("Tata Motors", "careers.tatamotors.com", "all"),
   yash: strictBoard("YASH Technologies", "careers.yash.com"),
@@ -822,7 +822,8 @@ async function fetchSitemapBoardJobs(token: string, cursor: string | null): Prom
     .filter((j) => (cfg.entry.test(j.title) || NONTECH_EARLY_TITLE.test(j.title)) && !SF_NOT_ENTRY.test(j.title))
     .sort((a, b) => b.num - a.num)
     .filter((j) => { const k = (j.title + "|" + j.city).toLowerCase(); const n = (perKey.get(k) || 0) + 1; perKey.set(k, n); return n <= 3; })
-    .filter((j) => { if (!cfg.perTitle) return true; const k = "title|" + j.title.replace(/\(.*$/, "").trim().toLowerCase(); const n = (perKey.get(k) || 0) + 1; perKey.set(k, n); return n <= cfg.perTitle; });
+    .filter((j) => { if (!cfg.perTitle) return true; const k = "title|" + j.title.replace(/\(.*$/, "").trim().toLowerCase(); const n = (perKey.get(k) || 0) + 1; perKey.set(k, n); return n <= cfg.perTitle; })
+    .slice(0, cfg.max || 100000); // newest first
   let start = Number.parseInt(String(cursor || "0"), 10);
   if (!Number.isSafeInteger(start) || start < 0 || start >= entry.length) start = 0;
   const batch = entry.slice(start, start + cfg.batch);
