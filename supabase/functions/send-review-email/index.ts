@@ -1,4 +1,4 @@
-// Admin -> student mail from Exam reviews (11 Dec 2026). verify_jwt on + the caller must be in admin_users.
+// Admin -> student mail from Exam reviews (11 Dec 2026) and Payments (25 Dec 2026, payment_id instead of report_id). verify_jwt on + the caller must be in admin_users.
 // Body: { report_id, subject, message (plain text), attachment?: { name, type, content (base64) } }.
 // The recipient is always the exam owner's account email (looked up here), never taken from the browser.
 // Needs the Supabase secret BREVO_API_KEY; without it returns { skipped: true, email } and the admin page
@@ -41,10 +41,13 @@ Deno.serve(async (req) => {
   const reportId = Number(b.report_id);
   const subject = String(b.subject || "").trim().slice(0, 200);
   const message = String(b.message || "").trim().slice(0, 8000);
-  if (!reportId || !subject || !message) return json({ error: "report_id, subject and message are required" }, 400);
+  const paymentId = /^[0-9a-f-]{36}$/i.test(String(b.payment_id || "")) ? String(b.payment_id) : null;
+  if ((!reportId && !paymentId) || !subject || !message) return json({ error: "report_id or payment_id, subject and message are required" }, 400);
 
-  const { data: rep } = await db.from("assessment_reports").select("id,user_id").eq("id", reportId).maybeSingle();
-  if (!rep) return json({ error: "Exam not found" }, 404);
+  const { data: rep } = paymentId
+    ? await db.from("assessment_payments").select("id,user_id").eq("id", paymentId).maybeSingle()
+    : await db.from("assessment_reports").select("id,user_id").eq("id", reportId).maybeSingle();
+  if (!rep) return json({ error: paymentId ? "Payment not found" : "Exam not found" }, 404);
   const { data: au } = await db.auth.admin.getUserById(rep.user_id);
   const email = au?.user?.email;
   if (!email) return json({ error: "Student has no email" }, 404);
@@ -77,7 +80,7 @@ Deno.serve(async (req) => {
   });
   if (!res.ok) return json({ error: "Mail service refused it (" + res.status + ")", detail: (await res.text()).slice(0, 300) }, 502);
   await db.from("admin_mail_log").insert({
-    report_id: reportId, user_id: rep.user_id, to_email: email, subject, has_attachment: !!attachment, sent_by: uid,
+    report_id: paymentId ? null : reportId, payment_id: paymentId, user_id: rep.user_id, to_email: email, subject, has_attachment: !!attachment, sent_by: uid,
   });
   return json({ sent: true, email });
 });

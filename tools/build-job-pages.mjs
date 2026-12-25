@@ -130,11 +130,14 @@ const jobSlug = (j) => {
 const jobUrl = (j) => `/job/${j._slug}/`;
 const companySlug = (name) => kebab(name).slice(0, 60);
 const decode = (t) => t.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#x27;|&rsquo;|&lsquo;/g, "'").replace(/&ldquo;|&rdquo;/g, '"').replace(/&ndash;/g, "–").replace(/&mdash;/g, "—").replace(/&bull;/g, "•").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+/* SuccessFactors pages (EY, HCLTech, Capgemini, Firstsource) are imported with the site's footer, cookie banner and even script
+   text after the job (25 Dec 2026: half of ~100 job pages, the same words on each). Everything from the first marker on is not the job. */
+const PAGE_CHROME = /\s*(?:(?:Apply Now\s*)?Apply now\s*»|Apply now\s+Information at a Glance|Start applying with LinkedIn|Find similar jobs:|×\s*Cookie Consent Manager|const jobAlertSpans)[\s\S]*$/i;
 /* full employer description -> safe paragraphs (no employer HTML is copied through) */
 function descParagraphs(raw) {
   let t = String(raw || "");
   t = t.replace(/<\s*(br|\/p|\/div|\/li|\/h[1-6]|\/ul|\/ol)\b[^>]*>/gi, "\n").replace(/<\s*li\b[^>]*>/gi, "\n• ").replace(/<[^>]*>/g, " ");
-  t = decode(decode(t));
+  t = decode(decode(t)).replace(PAGE_CHROME, "").replace(/\bnull\b(?=\s+(?:Other|Apply|$)|\s*$)/g, "");
   t = t.replace(/\s*•\s*/g, "\n• ");
   t = t.replace(/\s+((?:About (?:the (?:role|team|job|company)|us|this role)|Key responsibilities|Responsibilities|Roles? (?:and|&) responsibilities|What you(?:'|’)ll (?:do|need|bring)|What we(?:'|’)re looking for|Who you are|Basic qualifications|Minimum qualifications|Preferred qualifications|Qualifications|Requirements|Skills required|Eligibility|Benefits|Job description)\s*:?)\s/g, "\n\n$1\n");
   const out = t.split(/\n+/).map((x) => x.replace(/[ \t]+/g, " ").trim()).filter(Boolean);

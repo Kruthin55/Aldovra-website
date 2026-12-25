@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Page not found | Aldovra</title>
+<style>
+  .gone { width: 100%; max-width: 640px; text-align: left; margin: 26px auto 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .gone a { display: block; padding: 14px 16px; border: 1px solid #e4e1d8; border-radius: 14px; background: #fff; color: #0d0d12; text-decoration: none; }
+  .gone a:hover { border-color: #14532d; }
+  .gone b { display: block; font-size: 16px; line-height: 1.3; }
+  .gone span { display: block; color: #55555f; font-size: 13.5px; margin-top: 3px; overflow-wrap: anywhere; }
+</style>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d0d12">
 <script>
@@ -28,7 +35,7 @@
 </header>
 <main class="wrap">
   <section class="state">
-    <div>
+    <div id="nf">
       <div class="kicker">Error 404</div>
       <h1>This page <em>wandered off.</em></h1>
       <p>The link may be old or mistyped. Let's get you back on track.</p>
@@ -39,5 +46,50 @@
     </div>
   </section>
 </main>
+<script>
+  /* A closed job's page is removed, but ChatGPT and Google keep sending people to it for days.
+     Show live jobs like it instead of a dead end (25 Dec 2026). The page still answers 404 + noindex. */
+  (function () {
+    var p = location.pathname, m = p.match(/^\/jobs?(\/|$)/i);
+    if (!m) return;
+    var nf = document.getElementById("nf");
+    var isJob = /^\/job\//i.test(p);
+    nf.querySelector(".kicker").textContent = isJob ? "Job closed" : "No live jobs here now";
+    nf.querySelector("h1").innerHTML = isJob ? "This job has <em>closed.</em>" : "Nothing open <em>here today.</em>";
+    nf.querySelector("p").textContent = "We remove jobs once the company stops hiring for them. Here are live fresher jobs you can apply for now.";
+    nf.querySelector("div[style]").innerHTML = '<a class="btn dark" href="/jobs/">All live fresher jobs</a><a class="btn" href="/jobs/today/">Today\'s 10 picks</a>';
+    var words = p.toLowerCase().replace(/-[0-9a-f]{8}x*\/?$/, "").split(/[^a-z]+/).filter(function (w) {
+      return w.length > 2 && !/^(jobs?|and|for|the|junior|associate|india|company)$/.test(w);
+    });
+    var cities = ["hyderabad", "bengaluru", "chennai", "pune", "mumbai", "delhi-ncr", "kolkata", "remote"];
+    var city = cities.filter(function (c) { return p.toLowerCase().indexOf(c) > -1; })[0];
+    var read = function (u) {
+      return fetch(u).then(function (r) { return r.ok ? r.text() : ""; }).then(function (h) {
+        return [].slice.call(new DOMParser().parseFromString(h, "text/html").querySelectorAll(".jp-job"));
+      }).catch(function () { return []; });
+    };
+    Promise.all([city ? read("/jobs/" + city + "/") : [], read("/jobs/")]).then(function (r) {
+      var seen = {}, list = [];
+      r[0].concat(r[1]).forEach(function (li, i) {
+        var a = li.querySelector("h3 a"), href = a && a.getAttribute("href");
+        if (!href || !/^\/job\//.test(href) || seen[href]) return;
+        seen[href] = 1;
+        var t = (a.textContent + " " + (li.querySelector(".jp-co") || {}).textContent).toLowerCase();
+        var hit = words.filter(function (w) { return t.indexOf(w) > -1; }).length;
+        list.push({ a: a, href: href, co: (li.querySelector(".jp-co") || {}).textContent || "", meta: (li.querySelector(".jp-meta") || {}).textContent || "", s: hit * 10 + (i < r[0].length ? 5 : 0) - i / 100 });
+      });
+      if (!list.length) return;
+      list.sort(function (x, y) { return y.s - x.s; });
+      var ul = document.createElement("ul"); ul.className = "gone";
+      list.slice(0, 6).forEach(function (j) {
+        var li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("b"), s = document.createElement("span");
+        a.href = j.href; b.textContent = j.a.textContent; s.textContent = j.co + (j.meta ? " · " + j.meta : "");
+        a.appendChild(b); a.appendChild(s); li.appendChild(a); ul.appendChild(li);
+      });
+      nf.appendChild(ul);
+    });
+  })();
+</script>
+<script src="/assets/aldovra-first-touch.js?v=1" defer></script>
 </body>
 </html>

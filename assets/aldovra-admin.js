@@ -196,7 +196,7 @@
           kpi("Active certificates", num(o.certificates_active), "+" + num(o.certificates_30d) + " in 30 days", { go: "certificates" }) +
           kpi("Recruiter requests", num(recPending), recPending ? "Approve or reject →" : "No requests waiting", { go: "recruiters", alert: recPending > 0 }) +
           kpi("Public profiles", num(o.public_profiles), "students sharing their link") +
-          kpi("Revenue (PayU)", inr(o.revenue_total), inr(o.revenue_30d) + " in 30 days · " + (o.payments_live ? '<em class="on">payments ON</em>' : '<em>payments OFF</em>'), { go: "payments" }) +
+          kpi("Revenue", inr(o.revenue_total), inr(o.revenue_30d) + " in 30 days · " + (o.payments_live ? '<em class="on">payments ON</em>' : '<em>payments OFF</em>'), { go: "payments" }) +
           kpi("Jobs visible", num(o.jobs_visible), "live fresher jobs for students", { go: "jobs" }) +
         "</div>" +
         '<div class="adm-card"><div class="adm-card-head"><h3>Last 14 days</h3><div class="adm-legend"><span class="e">Exams</span><span class="s">Signups</span><span class="c">Certificates</span></div></div>' + chart + "</div>";
@@ -617,8 +617,8 @@
     var p = panel("payments");
     if (!p.dataset.ready) {
       p.dataset.ready = "1";
-      p.innerHTML = '<div class="adm-head"><div><div class="adm-kicker">PayU</div><h2>Payments</h2><p>Reattempt and new-skill payments. Amounts are in rupees.</p></div>' +
-        '<select id="admPayStatus" aria-label="Payment status"><option value="all">All payments</option><option value="paid">Paid</option><option value="open">Started, not finished</option><option value="failed">Failed</option></select></div>' +
+      p.innerHTML = '<div class="adm-head"><div><div class="adm-kicker">Razorpay</div><h2>Payments</h2><p>Real student payments only (test payments are hidden). Amounts are in rupees.</p></div>' +
+        '<select id="admPayStatus" aria-label="Payment status"><option value="all">All payments</option><option value="paid">Paid</option><option value="open">Left checkout</option><option value="failed">Failed</option></select></div>' +
         '<div id="admPayBody"></div>';
       $("#admPayStatus").addEventListener("change", loadPayments);
     }
@@ -628,29 +628,71 @@
       var d = res[0], s = d.summary || {}, live = res[1].payments_live;
       var rows = d.rows || [];
       var chip = function (st) {
-        var cls = st === "paid" ? "ok" : (st === "failed" || st === "cancelled") ? "bad" : "warn";
-        return '<span class="adm-chip ' + cls + '">' + esc(st) + "</span>";
+        var cls = st === "paid" ? "ok" : st === "failed" ? "bad" : "warn";
+        return '<span class="adm-chip ' + cls + '">' + esc(st === "left" ? "left checkout" : st) + "</span>";
       };
       body.innerHTML =
         (live ? "" : '<div class="adm-banner warn"><b>Payments are OFF for students.</b> Everything below is from testing. Turn on with <code>reattempt_payments_live</code> after live keys are tested.</div>') +
         '<div class="adm-kpis">' +
-          kpi("Collected (PayU)", inr(s.paid_amount), num(s.paid_count) + " paid") +
+          kpi("Collected", inr(s.paid_amount), num(s.paid_count) + " paid") +
           kpi("Last 30 days", inr(s.paid_30d), "") +
-          kpi("Started, not finished", num(s.open_count), "student left checkout or PayU pending", { alert: s.open_count > 0 }) +
+          kpi("Left checkout", num(s.open_count), "opened Razorpay, did not pay", { alert: s.open_count > 0 }) +
           kpi("Failed", num(s.failed_count), "") +
           kpi("Paid, not used yet", num(s.unused_paid), "attempts students still have") +
         "</div>" +
         (rows.length
-          ? '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Date</th><th>Student</th><th>For</th><th>Amount</th><th>Status</th><th>Reference</th></tr></thead><tbody>' +
+          ? '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Date</th><th>Student</th><th>For</th><th>Amount</th><th>Status</th><th>Reference</th><th>Follow up</th></tr></thead><tbody>' +
             rows.map(function (r) {
               return "<tr><td>" + when(r.paid_at || r.created_at) + "</td>" +
                 "<td><b>" + esc(r.student) + "</b><small>" + esc(r.email || "") + "</small></td>" +
-                "<td>" + esc(r.purpose === "new_skill" ? "New skill" : r.purpose === "reattempt" ? "Reattempt" : r.purpose || "—") + "<small>" + esc(r.assessment || "") + "</small></td>" +
-                "<td><b>" + inr(r.amount) + "</b></td><td>" + chip(r.status) + (r.failure_reason ? "<small>" + esc(r.failure_reason) + "</small>" : "") + "</td>" +
-                '<td><span class="mono">' + esc(r.provider_txn_id || "—") + "</span><small>" + esc(r.provider) + (r.provider_payment_id ? " · " + esc(r.provider_payment_id) : "") + "</small></td></tr>";
+                "<td>" + esc(r.purpose === "new_skill" ? "New skill" : r.purpose === "reattempt" ? "Reattempt" : r.purpose === "bundle" ? "Bundle (" + r.bundle_size + " skills)" : r.purpose || "—") + "<small>" + esc(r.purpose === "bundle" ? "" : r.assessment || "") + "</small></td>" +
+                "<td><b>" + inr(r.amount) + "</b></td><td>" + chip(r.state) + (r.failure_reason && r.state === "failed" ? "<small>" + esc(r.failure_reason) + "</small>" : "") + "</td>" +
+                '<td><span class="mono">' + esc(r.provider_txn_id || "—") + "</span><small>" + esc(r.provider) + (r.provider_payment_id ? " · " + esc(r.provider_payment_id) : "") + "</small></td>" +
+                "<td>" + (r.state === "paid" || !r.email ? "—" : '<button type="button" class="adm-btn sm" data-pay-mail="' + esc(r.id) + '">Ask what went wrong</button>' +
+                  (r.last_mailed_at ? "<small>Emailed " + when(r.last_mailed_at) + "</small>" : "")) + "</td></tr>";
             }).join("") + "</tbody></table></div>"
-          : '<div class="adm-empty">No payments for this filter.</div>');
+          : '<div class="adm-empty">No real payments for this filter yet.</div>');
+      body.querySelectorAll("[data-pay-mail]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var row = rows.find(function (x) { return x.id === b.getAttribute("data-pay-mail"); });
+          if (row) payMailDialog(row);
+        });
+      });
     }).catch(function (e) { body.innerHTML = errBox(e); });
+  }
+
+  // Student opened Razorpay and did not pay (or the payment failed): ask what went wrong.
+  function payMailDialog(r) {
+    var what = r.purpose === "bundle" ? r.bundle_size + " skill tests" : r.purpose === "reattempt" ? "another attempt at a skill test" : "a skill test";
+    var text = "Hi " + r.student + ",\n\nYou opened the payment page for " + what + " (₹" + r.amount + ") on Aldovra, but the payment was not completed. We want to know if something went wrong on our side.\n\n" +
+      "Please reply with a number:\n1. The payment page or UPI did not work\n2. I was not sure what I get for the fee\n3. The price is a problem for me right now\n4. I will do it later\n5. Something else (tell us in a line)\n\n" +
+      "Our records show no completed payment. If money did leave your account, reply with the UPI or payment ID and we will check it.\n\nThe fee is only for the test and its review. Jobs on Aldovra are always free.\n\nThank you,\nTeam Aldovra";
+    var d = document.createElement("div");
+    d.className = "adm-dialog";
+    d.innerHTML = '<form class="adm-dialog-card"><h3>Ask what went wrong</h3><p>To ' + esc(r.email) + "</p>" +
+      '<label>Subject<input name="s" maxlength="200" style="width:100%;box-sizing:border-box;padding:10px;font:inherit"></label>' +
+      '<label>Message<textarea name="m" rows="12" maxlength="6000"></textarea></label>' +
+      '<div class="adm-dialog-msg" role="alert"></div>' +
+      '<div class="adm-dialog-act"><button type="button" class="adm-btn" data-x>Close</button><button type="submit" class="adm-btn">Send email</button></div></form>';
+    document.body.appendChild(d);
+    var f = d.querySelector("form"), msg = d.querySelector(".adm-dialog-msg"), btn = d.querySelector('[type="submit"]');
+    f.elements.s.value = "Did something go wrong with your Aldovra payment?";
+    f.elements.m.value = text;
+    d.querySelector("[data-x]").onclick = function () { d.remove(); };
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var s = f.elements.s.value.trim(), m = f.elements.m.value.trim();
+      if (!s || !m) { msg.textContent = "Subject and message are needed."; return; }
+      btn.disabled = true; btn.textContent = "Sending…";
+      db.functions.invoke("send-review-email", { body: { payment_id: r.id, subject: s, message: m } }).then(function (res) {
+        if (res.error) throw res.error;
+        var out = res.data || {};
+        if (out.sent) { d.remove(); loadPayments(); return; }
+        if (!out.skipped) throw new Error(out.error || "Email failed");
+        msg.innerHTML = 'Automatic email is not set up yet (BREVO_API_KEY). <a href="mailto:' + encodeURIComponent(out.email) + "?subject=" + encodeURIComponent(s) + "&body=" + encodeURIComponent(m) + '">Open it in your mail app</a>';
+        btn.disabled = false; btn.textContent = "Send email";
+      }).catch(function (err) { msg.textContent = (err && err.message) || "Email failed"; btn.disabled = false; btn.textContent = "Send email"; });
+    });
   }
 
   /* ---------------------------------------------------------------- system health */
