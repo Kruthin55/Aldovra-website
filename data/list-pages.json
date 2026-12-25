@@ -14,6 +14,7 @@
   "capgemini": "Capgemini",
   "caterpillar": "Caterpillar",
   "citi": "Citi",
+  "cloudsek": "CloudSEK",
   "cognizant": "Cognizant",
   "danaher": "Danaher",
   "deutsche-bank": "Deutsche Bank",
@@ -21,6 +22,7 @@
   "ey": "EY",
   "firstsource": "Firstsource",
   "flex": "Flex",
+  "ge-aerospace": "GE Aerospace",
   "ge-healthcare": "GE HealthCare",
   "ge-vernova": "GE Vernova",
   "hcltech": "HCLTech",
@@ -44,14 +46,17 @@
   "pwc": "PwC",
   "rtx": "RTX",
   "s-p-global": "S&P Global",
+  "sanofi": "Sanofi",
   "sprinto": "Sprinto",
   "state-street": "State Street",
+  "sutherland": "Sutherland",
   "swiggy": "Swiggy",
   "thomson-reuters": "Thomson Reuters",
   "weekday": "Weekday",
   "wells-fargo": "Wells Fargo",
   "welocalize": "Welocalize",
-  "wipro": "Wipro"
+  "wipro": "Wipro",
+  "wolters-kluwer": "Wolters Kluwer"
  },
  "combos": [
   "bengaluru/business-operations",
@@ -67,6 +72,7 @@
   "chennai/business-operations",
   "chennai/finance-accounting",
   "chennai/internships",
+  "chennai/qa-testing",
   "chennai/software-developer",
   "delhi-ncr/business-operations",
   "delhi-ncr/data-analyst",
@@ -96,6 +102,7 @@
   "remote/finance-accounting",
   "remote/internships",
   "remote/non-tech-it",
+  "remote/qa-testing",
   "remote/sales-marketing",
   "remote/software-developer"
  ]
