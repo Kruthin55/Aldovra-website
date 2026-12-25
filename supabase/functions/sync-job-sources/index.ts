@@ -842,7 +842,7 @@ async function fetchSitemapBoardJobs(token: string, cursor: string | null): Prom
       const html = pages[k];
       if (!html) { failed++; return; }
       const title = titleCaseIfShouting(cleanText(safeDecodeHtml(html.match(/<[a-z0-9]+\b[^<>]*\bitemprop=["']title["'][^<>]*>([\s\S]*?)<\//i)?.[1] || ""), 240) || cleanText(j.title, 240))
-        .replace(/\bExecutive\s*-\s*N\b\s*-?\s*/i, "Executive - ").replace(/\s+Job$/i, "").trim();
+        .replace(/\bExecutive\s*-?\s*N\b\s*-?\s*/i, "Executive - ").replace(/\s+Job$/i, "").trim();
       const at = html.search(/<[a-z0-9]+\b[^<>]*\bitemprop=["']description["']/i);
       if (at < 0) { failed++; return; }
       const body = safeDecodeHtml(html.slice(at, at + 40000).replace(/^[^>]*>/, "").replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<(?:br|\/p|\/li|\/div)\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, " "));
