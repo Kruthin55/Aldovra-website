@@ -494,7 +494,9 @@ function isFresherEligibleJob(job: { title?: string | null; description?: string
 }
 // Early-career roles that rarely say "fresher" in the title but carry no
 // experience requirement (e.g. "Software Engineer", "Data Analyst").
-const GENERIC_EARLY_TITLE = /\b(software (?:development )?engineer|software developer|developer|programmer|analyst|data engineer|qa engineer|test engineer|quality engineer|support engineer|technical support|customer support|consultant|engineer|executive|coordinator|representative)\b/i;
+// Non-technical IT roles (content moderation, data annotation, mapping, process/support roles) added 20 Nov 2026 at the founder's request.
+const NONTECH_EARLY_TITLE = /\b(content moderat\w*|content review\w*|content analyst|moderator|trust (?:and|&) safety|annotat\w*|data label\w*|labell?ing|mapping|map (?:editor|analyst)|gis|geospatial|search (?:quality|evaluator)|rater|internet safety|ads? (?:review\w*|quality)|process (?:associate|executive)|data entry|transcri\w*|non[- ]?voice|chat support|back office)\b/i;
+const GENERIC_EARLY_TITLE = /\b(software (?:development )?engineer|software developer|developer|programmer|analyst|data engineer|qa engineer|test engineer|quality engineer|support engineer|technical support|customer support|consultant|engineer|executive|coordinator|representative|content moderat\w*|content review\w*|moderator|annotat\w*|data label\w*|mapping|map (?:editor|analyst)|gis|search (?:quality|evaluator)|rater|process (?:associate|executive)|data entry|transcri\w*|chat support|back office)\b/i;
 const LEVEL_MARKER = /\b(ii|iii|iv|2|3|4|5|sr\.?|senior|staff|principal|lead|manager|head|director|architect|expert|specialist|vp|avp|officer|supervisor)\b/i;
 const STRONG_EXPERIENCE_PHRASE = /\b(?:extensive|proven|significant|substantial|solid|deep|demonstrated) (?:hands-on )?(?:experience|track record|expertise)\b|\bexperienced (?:professional|engineer|developer|candidate)\b/i;
 // Returns "fresher" for explicit fresher/intern/graduate signals, "Entry level"
@@ -736,7 +738,13 @@ function fallbackOfficialJobTitle(html:string,fallback:string){
 const SF_INDIA_CITY = /^(bengaluru|bangalore|hyderabad|secunderabad|pune|mumbai|navi mumbai|thane|chennai|noida|greater noida|gurgaon|gurugram|new delhi|delhi|kolkata|kochi|trivandrum|thiruvananthapuram|coimbatore|ahmedabad|gandhinagar|mohali|chandigarh|bhubaneswar|nagpur|vadodara|madurai|indore|jaipur|lucknow|mysore|mysuru|mangalore|mangaluru|vijayawada|visakhapatnam|vizag|trichy|tiruchirappalli|bhopal|salem|kolhapur|nashik|aurangabad|guwahati|patna|ranchi|dehradun|hubli|belgaum|pondicherry|puducherry|vellore|tirupati|warangal|rajkot|surat)\b/i;
 const SF_GENERIC_ENTRY = /\b(trainee|intern|internship|fresher|freshers|graduate|apprentice|apprenticeship|campus|beginner|associate|analyst|executive|junior|entry level|production agent|process associate)\b/i;
 const SF_NOT_ENTRY = /\b(senior|sr|lead|leader|manager|director|principal|architect|specialist|consultant|expert|head|vice president|avp|vp|partner|secretary|officer|supervisor|years)\b/i;
-type SitemapBoard = { company: string; sitemap: string; jobPath: RegExp; india: "ind_pin" | "city_or_pin" | "page"; entry: RegExp; batch: number };
+// Boards added 25 Dec 2026: at banks and engineering firms "Associate", "Analyst" and "Executive" are mid-level (3-10 years in 30 of 40
+// probed pages), so only explicit fresher titles are read there.
+const SF_STRICT_ENTRY = /\b(trainee|intern|internship|fresher|freshers|graduate|apprentice|apprenticeship|campus|beginner|junior|entry level|early career)\b/i;
+// india "all": an India-only employer, every posting counts. perTitle caps identical titles across cities (Asian Paints posts one per town).
+type SitemapBoard = { company: string; sitemap: string; jobPath: RegExp; india: "ind_pin" | "city_or_pin" | "page" | "all"; entry: RegExp; batch: number; perTitle?: number };
+const strictBoard = (company: string, host: string, india: SitemapBoard["india"] = "city_or_pin", perTitle?: number): SitemapBoard => ({
+  company, sitemap: "https://" + host + "/sitemap.xml", jobPath: new RegExp("^https://" + host.replace(/\./g, "\\.") + "/(?:[^/]+/)?job/", "i"), india, entry: SF_STRICT_ENTRY, batch: 20, perTitle });
 const SITEMAP_BOARDS: Record<string, SitemapBoard> = {
   wipro: { company: "Wipro", sitemap: "https://careers.wipro.com/sitemap.xml", jobPath: /^https:\/\/careers\.wipro\.com\/job\//i, india: "ind_pin",
     entry: /\b(production agent|process associate|associate|administrator l0|service desk analyst|graduate trainee|engineer trainee|trainee|intern|internship|apprentice|fresher)( l[01])?$/i, batch: 25 },
@@ -745,11 +753,29 @@ const SITEMAP_BOARDS: Record<string, SitemapBoard> = {
   capgemini: { company: "Capgemini", sitemap: "https://careers.capgemini.com/sitemap.xml", jobPath: /^https:\/\/careers\.capgemini\.com\/job\//i, india: "city_or_pin", entry: SF_GENERIC_ENTRY, batch: 25 },
   ey: { company: "EY", sitemap: "https://careers.ey.com/sitemap.xml", jobPath: /^https:\/\/careers\.ey\.com\/ey\/job\//i, india: "city_or_pin", entry: SF_GENERIC_ENTRY, batch: 25 },
   firstsource: { company: "Firstsource", sitemap: "https://careers.firstsource.com/sitemap.xml", jobPath: /^https:\/\/careers\.firstsource\.com\/job\//i, india: "city_or_pin", entry: SF_GENERIC_ENTRY, batch: 25 },
+  // "Executive - N" is Asian Paints' entry sales/technologist grade (graduates, most ask no years; the years filter drops the rest).
+  asianpaints: { ...strictBoard("Asian Paints", "careers.asianpaints.com", "all", 2), entry: /\bexecutive n\b|\b(trainee|intern|internship|fresher|graduate|apprentice|campus)\b/i, batch: 25 },
+  heromotocorp: strictBoard("Hero MotoCorp", "jobs.heromotocorp.com", "all"),
+  tatamotors: strictBoard("Tata Motors", "careers.tatamotors.com", "all"),
+  yash: strictBoard("YASH Technologies", "careers.yash.com"),
+  birlasoft: strictBoard("Birlasoft", "jobs.birlasoft.com"),
+  nomura: strictBoard("Nomura", "careers.nomura.com"),
+  standardchartered: strictBoard("Standard Chartered", "jobs.standardchartered.com"),
+  swissre: strictBoard("Swiss Re", "careers.swissre.com"),
+  volvogroup: strictBoard("Volvo Group", "jobs.volvogroup.com"),
+  dana: strictBoard("Dana", "jobs.dana.com"),
+  zf: strictBoard("ZF", "jobs.zf.com"),
+  bt: strictBoard("BT Group", "jobs.bt.com"),
+  cargill: strictBoard("Cargill", "jobs.cargill.com"),
+  technipfmc: strictBoard("TechnipFMC", "careers.technipfmc.com"),
+  ihcltata: strictBoard("Taj Hotels (IHCL)", "careers.ihcltata.com", "city_or_pin", 12),
 };
 const SF_MONTHS: Record<string, string> = { jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06", jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12" };
 function titleCaseIfShouting(t: string) {
   return t.replace(/[A-Za-z]+/g, (w) => (w.length > 3 && w === w.toUpperCase() ? w[0] + w.slice(1).toLowerCase() : w));
 }
+// The site's footer, similar-jobs list and cookie banner follow the job text on every SuccessFactors page; they are not the job.
+const SF_PAGE_CHROME = /\s*(?:(?:Apply Now\s*)?Apply now\s*»|Apply now\s+Information at a Glance|Start applying with LinkedIn|Find similar jobs:|×\s*Cookie Consent Manager|const jobAlertSpans)[\s\S]*$/i;
 async function fetchSitemapBoardJobs(token: string, cursor: string | null): Promise<{ rows: any[]; nextCursor: string; liveIds: string[] | null; diagnostics: string }> {
   const cfg = SITEMAP_BOARDS[token.toLowerCase()];
   const ua = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Accept-Language": "en-IN,en;q=0.9" };
@@ -782,6 +808,10 @@ async function fetchSitemapBoardJobs(token: string, cursor: string | null): Prom
       if (cm) { city = cm[0]; title = slug.slice(city.length).trim(); }
       title = title.replace(/\s+[A-Z]{2}\s+\d{6}$/, "").replace(/\s+\d{6}$/, "").trim();
       if (!cm) { const first = title.match(/^\S+/); city = first ? first[0] : ""; title = title.slice(city.length).trim(); }
+    } else if (cfg.india === "all") {
+      const cm = slug.match(SF_INDIA_CITY) || slug.match(/^\S+/);
+      city = cm ? cm[0] : "";
+      title = slug.slice(city.length).replace(/\s+\d{6}$/, "").replace(/\s+[A-Z]{2}$/, "").trim();
     }
     scoped.push({ url, city, title, contract, num: Number(m[2]) });
   }
@@ -789,9 +819,10 @@ async function fetchSitemapBoardJobs(token: string, cursor: string | null): Prom
   // Keep at most 3 postings per title+city so one bulk requisition (e.g. hundreds of "Campus Beginner") cannot flood the feed.
   const perKey = new Map<string, number>();
   const entry = scoped
-    .filter((j) => cfg.entry.test(j.title) && !SF_NOT_ENTRY.test(j.title))
+    .filter((j) => (cfg.entry.test(j.title) || NONTECH_EARLY_TITLE.test(j.title)) && !SF_NOT_ENTRY.test(j.title))
     .sort((a, b) => b.num - a.num)
-    .filter((j) => { const k = (j.title + "|" + j.city).toLowerCase(); const n = (perKey.get(k) || 0) + 1; perKey.set(k, n); return n <= 3; });
+    .filter((j) => { const k = (j.title + "|" + j.city).toLowerCase(); const n = (perKey.get(k) || 0) + 1; perKey.set(k, n); return n <= 3; })
+    .filter((j) => { if (!cfg.perTitle) return true; const k = "title|" + j.title.replace(/\(.*$/, "").trim().toLowerCase(); const n = (perKey.get(k) || 0) + 1; perKey.set(k, n); return n <= cfg.perTitle; });
   let start = Number.parseInt(String(cursor || "0"), 10);
   if (!Number.isSafeInteger(start) || start < 0 || start >= entry.length) start = 0;
   const batch = entry.slice(start, start + cfg.batch);
@@ -809,11 +840,12 @@ async function fetchSitemapBoardJobs(token: string, cursor: string | null): Prom
     part.forEach((j, k) => {
       const html = pages[k];
       if (!html) { failed++; return; }
-      const title = titleCaseIfShouting(cleanText(safeDecodeHtml(html.match(/itemprop=["']title["'][^>]*>([\s\S]*?)<\//i)?.[1] || ""), 240) || cleanText(j.title, 240));
-      const at = html.search(/itemprop=["']description["']/i);
+      const title = titleCaseIfShouting(cleanText(safeDecodeHtml(html.match(/<[a-z0-9]+\b[^<>]*\bitemprop=["']title["'][^<>]*>([\s\S]*?)<\//i)?.[1] || ""), 240) || cleanText(j.title, 240))
+        .replace(/\bExecutive\s*-\s*N\b\s*-?\s*/i, "Executive - ").replace(/\s+Job$/i, "").trim();
+      const at = html.search(/<[a-z0-9]+\b[^<>]*\bitemprop=["']description["']/i);
       if (at < 0) { failed++; return; }
       const body = safeDecodeHtml(html.slice(at, at + 40000).replace(/^[^>]*>/, "").replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<(?:br|\/p|\/li|\/div)\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, " "));
-      const description = cleanText(body.split(/Reinvent your world/i)[0].replace(/[\u034f]/g, " "), 6000);
+      const description = cleanText(body.split(/Reinvent your world/i)[0].replace(SF_PAGE_CHROME, "").replace(/[\u034f]/g, " "), 6000);
       if (!title || description.length < 120) { failed++; return; }
       const plain = cleanText(html, 200000);
       const pageLoc = plain.match(/Location:\s*([A-Za-z .()/-]{2,60}?),\s*IN\b/)?.[1]?.trim() || "";
